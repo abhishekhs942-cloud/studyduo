@@ -1,0 +1,2058 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#141920" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>StudyDuo</title>
+  <link rel="icon" href="icon-192.png" />
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --bg: #020617;
+      --surface: #0F172A;
+      --card: #111C34;
+      --card-hover: #172544;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --subtle: #64748B;
+      --cyan: #7AA2F7;
+      --blue: #3B82F6;
+      --emerald: #10B981;
+      --amber: #F59E0B;
+      --rose: #F43F5E;
+      --violet: #8B5CF6;
+      --yt: #EF4444;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.65);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    body {
+      min-height: 100vh;
+      padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+      background-image:
+        none,
+        none;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-logo {
+      width: 36px; height: 36px; border-radius: 11px; flex-shrink: 0;
+      background: #7AA2F7;
+      display: grid; place-items: center; font-weight: 800; font-size: 14px; color: #020617;
+      box-shadow: 0 4px 16px rgba(56, 189, 248, 0.35);
+    }
+    .brand-title { font-weight: 800; font-size: 16px; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; }
+    .icon-btn {
+      width: 38px; height: 38px; border-radius: 11px; border: 1px solid var(--border);
+      background: rgba(30, 41, 59, 0.7); color: var(--text); cursor: pointer;
+      display: grid; place-items: center; transition: transform .15s, border-color .15s, background .15s;
+    }
+    .icon-btn:active { transform: scale(0.94); }
+    .icon-btn:hover { border-color: var(--cyan); background: rgba(56, 189, 248, 0.12); }
+
+    /* Container & Views */
+    .app-main { max-width: 860px; margin: 0 auto; padding: 14px 14px 24px; }
+    .view { display: none; animation: fadeUp .22s ease-out; }
+    .view.active { display: block; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards */
+    .card {
+      background: rgba(17, 28, 52, 0.96);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .card-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 12px;
+    }
+    .card-title { font-weight: 700; font-size: 15px; letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.25);
+      white-space: nowrap;
+    }
+    .badge.emerald { background: rgba(16, 185, 129, 0.14); color: #34D399; border-color: rgba(16, 185, 129, 0.3); }
+    .badge.amber { background: rgba(245, 158, 11, 0.15); color: #FBBF24; border-color: rgba(245, 158, 11, 0.32); }
+    .badge.rose { background: rgba(244, 63, 94, 0.15); color: #FB7185; border-color: rgba(244, 63, 94, 0.32); }
+    .badge.violet { background: rgba(139, 92, 246, 0.16); color: #A78BFA; border-color: rgba(139, 92, 246, 0.32); }
+    .badge.slate { background: rgba(148, 163, 184, 0.12); color: #CBD5E1; border-color: rgba(148, 163, 184, 0.22); }
+
+    /* Goal Strip */
+    .goal-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .goal-pill {
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 9px;
+      text-align: center;
+    }
+    .goal-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; }
+    .goal-val { font-size: 13px; font-weight: 800; margin-top: 3px; color: var(--text); }
+    .goal-sub { font-size: 10px; color: var(--cyan); margin-top: 2px; font-weight: 600; }
+
+    /* Progress Ring & Subject Bars */
+    .progress-hero {
+      display: grid;
+      grid-template-columns: 126px 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+    @media (max-width: 440px) {
+      .progress-hero { grid-template-columns: 1fr; text-align: center; }
+      .ring-wrap { margin: 0 auto; }
+    }
+    .ring-wrap { position: relative; width: 124px; height: 124px; }
+    .ring-svg { width: 124px; height: 124px; transform: rotate(-90deg); }
+    .ring-bg { fill: none; stroke: rgba(148, 163, 184, 0.14); stroke-width: 10; }
+    .ring-fg {
+      fill: none; stroke: url(#ringGrad); stroke-width: 10; stroke-linecap: round;
+      transition: stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ring-center {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+    }
+    .ring-pct { font-size: 24px; font-weight: 800; letter-spacing: -0.03em; }
+    .ring-cnt { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+    .subj-bars { display: flex; flex-direction: column; gap: 9px; }
+    .subj-row-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+    .bar-track { height: 7px; border-radius: 999px; background: rgba(148, 163, 184, 0.14); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.45s ease; }
+
+    /* Timetable */
+    .tt-toggle {
+      width: 100%; background: none; border: none; color: var(--text); padding: 0;
+      display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+      text-align: left;
+    }
+    .tt-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .tt-item {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 10px 11px; border-radius: 12px;
+      background: rgba(2, 6, 23, 0.55); border: 1px solid var(--border);
+      transition: border-color .15s, background .15s;
+    }
+    .tt-item.done { border-color: rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.08); }
+    .tt-time { font-size: 12px; font-weight: 800; color: var(--cyan); min-width: 46px; padding-top: 1px; }
+    .tt-info { flex: 1; min-width: 0; }
+    .tt-title { font-size: 13px; font-weight: 700; }
+    .tt-desc { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .tt-sunday {
+      margin-top: 10px; padding: 11px 12px; border-radius: 12px;
+      background: rgba(139, 92, 246, 0.16);
+      border: 1px solid rgba(139, 92, 246, 0.32); font-size: 12.5px;
+    }
+
+    /* Pills & Tabs */
+    .scroll-tabs {
+      display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .scroll-tabs::-webkit-scrollbar { display: none; }
+    .pill-btn {
+      flex-shrink: 0; border: 1px solid var(--border); background: rgba(15, 23, 42, 0.9);
+      color: var(--muted); font-weight: 700; font-size: 12.5px; padding: 8px 13px;
+      border-radius: 999px; cursor: pointer; transition: all .15s;
+    }
+    .pill-btn.active {
+      background: #7AA2F7;
+      color: #020617; border-color: transparent;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35);
+    }
+    .pill-btn.bcom-active {
+      background: #F59E0B;
+      color: #020617; border-color: transparent;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.32);
+    }
+
+    /* Search & Inputs */
+    .search-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    .input, .select, .textarea {
+      width: 100%; background: rgba(2, 6, 23, 0.72); color: var(--text);
+      border: 1px solid var(--border-strong); border-radius: 11px;
+      padding: 10px 12px; font-size: 14px; font-family: inherit; outline: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+    }
+    .textarea { resize: vertical; min-height: 70px; }
+
+    /* Video Cards */
+    .vid-card {
+      background: rgba(17, 28, 52, 0.96);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 13px;
+      margin-bottom: 11px;
+      transition: border-color .18s, transform .15s;
+    }
+    .vid-card.completed { border-color: rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.08); }
+    .vid-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .vid-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
+    .vid-title { font-weight: 700; font-size: 14.5px; color: var(--text); margin: 0 0 4px; }
+    .vid-channel { font-size: 12px; color: var(--muted); }
+    .vid-note-hint { font-size: 12px; color: #CBD5E1; margin-top: 6px; background: rgba(2, 6, 23, 0.48); padding: 7px 9px; border-radius: 8px; border-left: 3px solid var(--amber); }
+
+    .check-box {
+      width: 24px; height: 24px; border-radius: 7px; flex-shrink: 0;
+      border: 2px solid var(--border-strong); background: rgba(2, 6, 23, 0.65);
+      display: grid; place-items: center; cursor: pointer; color: transparent;
+      transition: all .15s;
+    }
+    .check-box.checked {
+      background: var(--emerald); border-color: var(--emerald); color: #020617;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.45);
+    }
+
+    .vid-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 11px; }
+    .yt-btn {
+      flex: 1; min-width: 150px; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 9px 13px; border-radius: 11px; font-weight: 800; font-size: 13px;
+      color: #fff;
+      background: #EF4444;
+      box-shadow: 0 4px 18px rgba(239, 68, 68, 0.36);
+      transition: transform .14s, filter .14s;
+    }
+    .yt-btn.playlist {
+      background: #2563EB;
+      box-shadow: 0 4px 18px rgba(37, 99, 235, 0.36);
+    }
+    .yt-btn:active { transform: scale(0.97); }
+    .sec-btn {
+      border: 1px solid var(--border-strong); background: rgba(30, 41, 59, 0.65);
+      color: var(--text); font-weight: 700; font-size: 12px; padding: 9px 11px;
+      border-radius: 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+      transition: background .15s, border-color .15s;
+    }
+    .sec-btn:hover { border-color: var(--cyan); background: rgba(56, 189, 248, 0.12); }
+    .sec-btn.has-note { border-color: rgba(245, 158, 11, 0.55); color: #FBBF24; }
+    .notes-box { margin-top: 10px; display: none; }
+    .notes-box.open { display: block; }
+
+    /* Probability Meter Bars (B.Com PYQ Analysis) */
+    .prob-card {
+      background: rgba(2, 6, 23, 0.55); border: 1px solid var(--border);
+      border-radius: 13px; padding: 12px; margin-bottom: 10px;
+    }
+    .prob-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+    .prob-bar { height: 8px; border-radius: 999px; background: rgba(148, 163, 184, 0.14); overflow: hidden; margin: 7px 0; }
+    .prob-fill { height: 100%; border-radius: 999px; }
+    .alert-box {
+      background: rgba(244, 63, 94, 0.10); border: 1px solid rgba(244, 63, 94, 0.35);
+      border-radius: 13px; padding: 12px; margin-bottom: 12px; font-size: 13px;
+    }
+    .step-item {
+      display: flex; gap: 11px; align-items: flex-start; padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .step-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .step-num {
+      width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0;
+      background: #7AA2F7; color: #020617;
+      font-weight: 800; font-size: 13px; display: grid; place-items: center;
+    }
+
+    /* Drive PDF Links */
+    .pdf-grid { display: flex; flex-direction: column; gap: 7px; margin-top: 8px; }
+    .pdf-link {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      text-decoration: none; color: var(--text); padding: 9px 11px; border-radius: 10px;
+      background: rgba(2, 6, 23, 0.6); border: 1px solid var(--border);
+      font-size: 12.5px; font-weight: 600; transition: border-color .15s, background .15s;
+    }
+    .pdf-link:hover { border-color: var(--cyan); background: rgba(56, 189, 248, 0.1); }
+
+    /* Timer */
+    .timer-ring-box { position: relative; width: 220px; height: 220px; margin: 14px auto; }
+    .timer-svg { width: 220px; height: 220px; transform: rotate(-90deg); }
+    .timer-center {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+    }
+    .timer-digits { font-size: 42px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
+    .timer-mode-lbl { font-size: 12px; color: var(--cyan); font-weight: 700; margin-top: 2px; }
+    .btn-primary {
+      border: none; border-radius: 12px; padding: 11px 18px; font-weight: 800; font-size: 14px;
+      background: #7AA2F7; color: #020617; cursor: pointer;
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.3); transition: transform .14s;
+    }
+    .btn-primary:active { transform: scale(0.96); }
+    .btn-danger {
+      border: 1px solid rgba(244, 63, 94, 0.45); border-radius: 12px; padding: 10px 16px;
+      font-weight: 700; font-size: 13px; background: rgba(244, 63, 94, 0.16); color: #FDA4AF; cursor: pointer;
+    }
+
+    /* Wall Sheets Grid */
+    .wall-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+      gap: 8px;
+    }
+    .wall-cell {
+      background: rgba(2, 6, 23, 0.65); border: 1px solid var(--border);
+      border-radius: 11px; padding: 10px 8px; text-align: center; cursor: pointer;
+      transition: border-color .15s, background .15s;
+    }
+    .wall-cell:active { transform: scale(0.97); }
+    .wall-q { font-size: 12px; color: var(--muted); font-weight: 700; }
+    .wall-a { font-size: 15px; font-weight: 800; color: var(--cyan); margin-top: 4px; }
+    .wall-cell.hidden-val .wall-a {
+      color: transparent; background: rgba(56, 189, 248, 0.14);
+      border-radius: 6px; user-select: none; position: relative;
+    }
+    .wall-cell.hidden-val .wall-a::after {
+      content: 'Tap to reveal'; color: var(--muted); font-size: 10px; font-weight: 600;
+      position: absolute; inset: 0; display: grid; place-items: center;
+    }
+
+    /* Typing Stats */
+    .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-top: 12px; }
+    .stat-box {
+      background: rgba(2, 6, 23, 0.65); border: 1px solid var(--border);
+      border-radius: 12px; padding: 11px; text-align: center;
+    }
+    .stat-lbl { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .stat-num { font-size: 22px; font-weight: 800; margin-top: 3px; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      padding: 6px 6px calc(8px + env(safe-area-inset-bottom, 0px));
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; padding: 6px 2px; border-radius: 12px; cursor: pointer;
+      font-size: 10.5px; font-weight: 700; transition: color .15s, background .15s;
+    }
+    .nav-btn svg { width: 20px; height: 20px; }
+    .nav-btn.active { color: var(--cyan); background: rgba(56, 189, 248, 0.12); }
+
+    /* Modals & Toast */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 80; background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(6px); display: none; align-items: flex-end; justify-content: center;
+      padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%; max-width: 560px; max-height: 86vh; overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--border-strong);
+      border-radius: 20px; padding: 18px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+      animation: fadeUp .2s ease-out;
+    }
+    .toast {
+      position: fixed; bottom: 88px; left: 50%; transform: translateX(-50%) translateY(16px);
+      background: #1E293B; color: #F8FAFC; border: 1px solid var(--cyan);
+      padding: 9px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+      opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 100;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .muted { color: var(--muted); font-size: 12.5px; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+    .hidden { display: none !important; }
+  
+:root{--bg:#0E1116;--surface:#141920;--card:#171C24;--card-hover:#1D2430;--border:#262E3A;--border-strong:#364152;--text:#EDF0F4;--muted:#9AA5B5;--cyan:#7AA2F7;--blue:#7AA2F7;--radius:12px;--radius-sm:8px}
+*{box-shadow:none!important;text-shadow:none!important}
+body{background:var(--bg);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+.topbar,.bottom-nav{background:var(--surface)!important;backdrop-filter:none;-webkit-backdrop-filter:none}
+.topbar{padding-top:calc(12px + env(safe-area-inset-top,0px))}
+.card,.vid-card,.vid-card.completed{background:var(--card)}
+.brand-logo{background:var(--cyan);color:#0E1116;border-radius:8px}
+.brand-title,.card-title,.stat-num{font-weight:650}
+.stat-lbl{text-transform:none;font-weight:500;font-size:12px}
+.pill-btn,.btn-primary,.sec-btn,.icon-btn{border-radius:8px}
+.pill-btn.active{background:var(--cyan);color:#0E1116}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.view{animation:none}
+</style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">SD</div>
+      <div>
+        <div class="brand-title">StudyDuo</div>
+        <div class="brand-sub">
+          <span id="headerProgressText">0/70 SSC • 0/26 B.Com</span>
+        </div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn" id="openSettingsBtn" title="Settings &amp; Backup" aria-label="Settings and Backup">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="app-main">
+
+    <!-- ==================== VIEW 1: HOME DASHBOARD ==================== -->
+    <section id="view-home" class="view active">
+      <!-- Goal Strip -->
+      <div class="goal-strip">
+        <div class="goal-pill">
+          <div class="goal-label">Tier 1 Target</div>
+          <div class="goal-val">150+ / 200</div>
+          <div class="goal-sub">Safe Cut-Off</div>
+        </div>
+        <div class="goal-pill">
+          <div class="goal-label">Tier 2 Target</div>
+          <div class="goal-val">320+ / 360</div>
+          <div class="goal-sub">90+ Percentile</div>
+        </div>
+        <div class="goal-pill">
+          <div class="goal-label">Typing Target</div>
+          <div class="goal-val">40+ Net WPM</div>
+          <div class="goal-sub">&lt;5% Error</div>
+        </div>
+      </div>
+
+      <!-- Overall Syllabus Progress Ring -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Overall Syllabus Progress</div>
+          <span class="badge emerald" id="bcomSummaryBadge">B.Com: 0/26</span>
+        </div>
+        <div class="progress-hero">
+          <div class="ring-wrap">
+            <svg class="ring-svg" viewBox="0 0 120 120">
+              <defs>
+                <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#7AA2F7" />
+                  <stop offset="100%" stop-color="#10B981" />
+                </linearGradient>
+              </defs>
+              <circle class="ring-bg" cx="60" cy="60" r="50" />
+              <circle class="ring-fg" id="overallRing" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16" />
+            </svg>
+            <div class="ring-center">
+              <div class="ring-pct" id="overallPct">0%</div>
+              <div class="ring-cnt" id="overallCount">0 / 70 SSC</div>
+            </div>
+          </div>
+          <div class="subj-bars" id="subjectBars"></div>
+        </div>
+      </div>
+
+      <!-- Daily Mon-Sat Timetable Card -->
+      <div class="card">
+        <button class="tt-toggle" id="toggleTimetableBtn" type="button">
+          <div>
+            <div class="card-title">Daily Mon–Sat Timetable <span class="badge" id="todayBadge">Mon–Sat</span></div>
+            <div class="muted" id="ttSummaryText">10.25 hrs/day • Tap to expand &amp; tick today's blocks</div>
+          </div>
+          <span id="ttChevron" style="font-size:18px;color:var(--cyan);">▾</span>
+        </button>
+        <div id="timetableBody" class="mt-2">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span class="muted">Today's Checklist (<span id="ttDoneCount">0/7</span> done)</span>
+            <button class="sec-btn" id="resetTodayTtBtn" type="button" style="padding:5px 9px;font-size:11px;">Reset Today</button>
+          </div>
+          <div class="tt-list" id="timetableList"></div>
+          <div class="tt-sunday">
+            <strong>Sunday Protocol (No New Lectures):</strong> Live full mock test, deep error analysis, mistake notebook update, 120 vocab revision, GK &amp; B.Com 4th Sem revision.
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Jump Cards -->
+      <div class="grid-2">
+        <div class="card" style="margin-bottom:0;cursor:pointer;" id="quickBcomCard">
+          <div class="badge amber">NBU 4th Sem</div>
+          <div class="card-title mt-2">B.Com Accounts &amp; PYQs</div>
+          <div class="muted mt-2">99%–55% PYQ Probability + 26 Videos + All 6 Subjects Solved PDFs</div>
+        </div>
+        <div class="card" style="margin-bottom:0;cursor:pointer;" id="quickTimerCard">
+          <div class="badge violet">Focus Lock</div>
+          <div class="card-title mt-2">15-Min Sectional Timer</div>
+          <div class="muted mt-2">Streak: <strong id="homeStreakVal" style="color:var(--cyan);">0</strong> sessions completed</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: SSC VIDEOS LIBRARY (70) ==================== -->
+    <section id="view-videos" class="view">
+      <div class="scroll-tabs" id="sscSubjectTabs">
+        <button class="pill-btn active" data-subj="All" type="button">All (70)</button>
+        <button class="pill-btn" data-subj="Maths" type="button">Maths (24)</button>
+        <button class="pill-btn" data-subj="English" type="button">English (17)</button>
+        <button class="pill-btn" data-subj="GK" type="button">GK (10)</button>
+        <button class="pill-btn" data-subj="Reasoning" type="button">Reasoning (19)</button>
+      </div>
+
+      <div class="search-row">
+        <input class="input" id="sscSearchInput" type="search" placeholder="Search topic, title, or teacher..." />
+      </div>
+
+      <div class="scroll-tabs" id="sscStatusPills">
+        <button class="pill-btn active" data-status="All" type="button">All</button>
+        <button class="pill-btn" data-status="Pending" type="button">Pending</button>
+        <button class="pill-btn" data-status="Completed" type="button">Completed</button>
+      </div>
+
+      <div id="sscVideoList"></div>
+    </section>
+
+    <!-- ==================== VIEW 3: B.COM 4TH SEM NBU HUB ==================== -->
+    <section id="view-bcom" class="view">
+      <div class="scroll-tabs" id="bcomSubTabs">
+        <button class="pill-btn bcom-active" data-bcomtab="pyq" type="button">PYQ Pattern &amp; Priority</button>
+        <button class="pill-btn" data-bcomtab="videos" type="button">Accounting Videos (26)</button>
+        <button class="pill-btn" data-bcomtab="pdfs" type="button">Subjects, PYQs &amp; PDFs</button>
+      </div>
+
+      <!-- B.Com Sub-tab 1: PYQ Probability & Pattern -->
+      <div id="bcom-tab-pyq">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Corporate Accounting PYQ Probability</div>
+            <span class="badge amber">10 Papers (2020–2026)</span>
+          </div>
+          <div class="muted" style="margin-bottom:10px;">
+            Analyzed across 10 NBU papers (2020–2024 Hons/Prog + 2026 Major/DSC). Course codes: <strong>ACFIMAJ408 / BMNGMAJ408</strong> (Major: Units I–V) vs. <strong>COMDSCB404</strong> (MDC/DSC: Units I–IV only).
+          </div>
+          <div id="pyqProbList"></div>
+        </div>
+
+        <div class="alert-box">
+          <div style="font-weight:800;color:#FB7185;margin-bottom:6px;">Critical NBU FYUGP Syllabus Alerts</div>
+          <ul style="margin:0;padding-left:18px;color:#E2E8F0;">
+            <li><strong>Deleted CBCS Topics (DO NOT STUDY):</strong> Ratio Analysis, Cash Flow Statement, and Redemption of Debentures are NOT in FYUGP 4th Sem.</li>
+            <li><strong>Unit V (Holding Companies — AS-21):</strong> ONLY for Major students (80% probability). MDC/DSC students must skip Unit V. <em>Gap Alert: None of the 26 saved links cover Unit V — practice 1–2 Holding sums separately.</em></li>
+            <li><strong>Excluded Subtopics:</strong> Inter-Company Holdings (Amalgamation) &amp; Scheme of Reconstruction (Internal Reconstruction) are excluded. Book Building &amp; Underwriting are 3M theory only.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="margin-bottom:8px;">Recommended 5-Step Study Order</div>
+          <div id="bcomStudyOrder"></div>
+        </div>
+      </div>
+
+      <!-- B.Com Sub-tab 2: 26 Corporate Accounting Videos -->
+      <div id="bcom-tab-videos" class="hidden">
+        <div class="scroll-tabs" id="bcomUnitPills">
+          <button class="pill-btn bcom-active" data-unit="All" type="button">All (26)</button>
+          <button class="pill-btn" data-unit="HIGH" type="button">High Prob (75–99%)</button>
+          <button class="pill-btn" data-unit="Unit I" type="button">Unit I (6)</button>
+          <button class="pill-btn" data-unit="Unit II" type="button">Unit II (1)</button>
+          <button class="pill-btn" data-unit="Unit III" type="button">Unit III (6)</button>
+          <button class="pill-btn" data-unit="Unit IV-A" type="button">Unit IV-A (4)</button>
+          <button class="pill-btn" data-unit="Unit IV-B" type="button">Unit IV-B (9)</button>
+        </div>
+        <div class="search-row">
+          <input class="input" id="bcomSearchInput" type="search" placeholder="Search accounting unit, topic, or channel..." />
+        </div>
+        <div id="bcomVideoList"></div>
+      </div>
+
+      <!-- B.Com Sub-tab 3: All 6 College Subjects, PYQs, Solutions PDFs & Routine -->
+      <div id="bcom-tab-pdfs" class="hidden">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">4th Sem B.Com Daily Routine</div>
+            <span class="badge violet">19:30 – 20:30 IST</span>
+          </div>
+          <div class="muted">
+            <strong>Mon / Wed / Fri:</strong> Corporate Accounting (High-probability practicals + 26 videos).<br/>
+            <strong>Tue / Thu / Sat:</strong> Income Tax, Digital Fluency, Environmental Education, Gender Studies &amp; Microfinance (Solved PYQs).<br/>
+            <strong>Sunday:</strong> Weekly B.Com revision + PYQ formula/points recall.
+          </div>
+        </div>
+        <div id="bcomSubjectsContainer"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: 15-MIN LOCKED TIMER ==================== -->
+    <section id="view-timer" class="view">
+      <div class="card" style="text-align:center;">
+        <div class="card-head">
+          <div class="card-title">Locked Sectional Timer</div>
+          <span class="badge emerald">Streak: <span id="timerStreakBadge">0</span></span>
+        </div>
+
+        <div class="scroll-tabs" id="timerPresets" style="justify-content:center;">
+          <button class="pill-btn active" data-mins="15" data-label="Sectional Lock" type="button">15:00 Sectional</button>
+          <button class="pill-btn" data-mins="25" data-label="Pomodoro" type="button">25:00 Pomodoro</button>
+          <button class="pill-btn" data-mins="45" data-label="Reasoning Block" type="button">45:00 Reasoning</button>
+          <button class="pill-btn" data-mins="60" data-label="Lecture Chunk" type="button">60:00 Lecture</button>
+        </div>
+
+        <div class="timer-ring-box">
+          <svg class="timer-svg" viewBox="0 0 220 220">
+            <circle class="ring-bg" cx="110" cy="110" r="96" stroke-width="11" />
+            <circle class="ring-fg" id="timerRing" cx="110" cy="110" r="96" stroke-width="11" stroke-dasharray="603.19" stroke-dashoffset="0" />
+          </svg>
+          <div class="timer-center">
+            <div class="timer-digits" id="timerDisplay">15:00</div>
+            <div class="timer-mode-lbl" id="timerModeLabel">Sectional Lock</div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px;">
+          <button class="btn-primary" id="timerStartPauseBtn" type="button" style="min-width:130px;">Start Focus</button>
+          <button class="sec-btn" id="timerResetBtn" type="button">Reset</button>
+          <button class="sec-btn" id="timerTestBeepBtn" type="button">Test Alert</button>
+        </div>
+        <div class="muted mt-3" id="timerStatusNote">Audio chime + vibration triggers automatically on 00:00.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Recent Completed Sessions</div>
+          <span class="badge" id="timerTotalMinsBadge">0 mins total</span>
+        </div>
+        <div id="timerHistoryList" class="muted">No completed sessions yet. Finish a timer block to build your streak.</div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: STUDY TOOLS ==================== -->
+    <section id="view-tools" class="view">
+      <div class="scroll-tabs" id="toolsSubTabs">
+        <button class="pill-btn active" data-tooltab="wall" type="button">Wall Sheets</button>
+        <button class="pill-btn" data-tooltab="mistakes" type="button">Mistake Copy</button>
+        <button class="pill-btn" data-tooltab="typing" type="button">Typing WPM</button>
+      </div>
+
+      <!-- Tool 1: Wall Sheets -->
+      <div id="tool-tab-wall">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Speed Math Wall Sheets</div>
+            <button class="sec-btn" id="toggleRecallBtn" type="button">Hide Values to Recall</button>
+          </div>
+          <div class="scroll-tabs" id="wallSheetPills">
+            <button class="pill-btn active" data-sheet="tables" type="button">Tables (1–25)</button>
+            <button class="pill-btn" data-sheet="squares" type="button">Squares (1–40)</button>
+            <button class="pill-btn" data-sheet="cubes" type="button">Cubes (1–20)</button>
+            <button class="pill-btn" data-sheet="fractions" type="button">% to Fraction (1/2–1/20)</button>
+          </div>
+          <div id="tableNumberRow" class="mt-2" style="margin-bottom:10px;">
+            <label class="muted" for="tableSelect" style="display:block;margin-bottom:5px;">Select Table (1–25):</label>
+            <select class="select" id="tableSelect"></select>
+          </div>
+          <div class="wall-grid" id="wallGrid"></div>
+        </div>
+      </div>
+
+      <!-- Tool 2: Mistake Copy Log -->
+      <div id="tool-tab-mistakes" class="hidden">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title" id="mistakeFormTitle">Add Mistake Entry</div>
+            <span class="badge rose" id="mistakeCountBadge">0 logged</span>
+          </div>
+          <form id="mistakeForm">
+            <input type="hidden" id="mistakeEditId" value="" />
+            <div class="grid-2">
+              <select class="select" id="mistakeSubject" required>
+                <option value="Maths">SSC Maths</option>
+                <option value="English">SSC English</option>
+                <option value="GK">SSC GK</option>
+                <option value="Reasoning">SSC Reasoning</option>
+                <option value="Corporate Accounting">B.Com Corporate Accounting</option>
+                <option value="Income Tax">B.Com Income Tax</option>
+                <option value="B.Com Others">B.Com Other Subjects</option>
+              </select>
+              <input class="input" id="mistakeTopic" type="text" placeholder="Topic (e.g. Pro-Rata / CI)" required />
+            </div>
+            <div class="mt-2">
+              <textarea class="textarea" id="mistakeDesc" placeholder="What mistake did you make?" required></textarea>
+            </div>
+            <div class="mt-2">
+              <textarea class="textarea" id="mistakeFix" placeholder="Fix / Shortcut / Rule to remember" required></textarea>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:10px;">
+              <button class="btn-primary" type="submit" id="mistakeSubmitBtn" style="flex:1;">Save Mistake</button>
+              <button class="sec-btn hidden" type="button" id="mistakeCancelEditBtn">Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Logged Mistakes</div>
+            <select class="select" id="mistakeFilterSubj" style="width:auto;padding:6px 10px;font-size:12px;">
+              <option value="All">All Subjects</option>
+              <option value="Maths">SSC Maths</option>
+              <option value="English">SSC English</option>
+              <option value="GK">SSC GK</option>
+              <option value="Reasoning">SSC Reasoning</option>
+              <option value="Corporate Accounting">Corporate Accounting</option>
+              <option value="Income Tax">Income Tax</option>
+              <option value="B.Com Others">B.Com Others</option>
+            </select>
+          </div>
+          <div id="mistakeList"></div>
+        </div>
+      </div>
+
+      <!-- Tool 3: Typing Net WPM Calculator -->
+      <div id="tool-tab-typing" class="hidden">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Typing Net WPM Calculator</div>
+            <span class="badge">Target: 40+ WPM &amp; &lt;5% Err</span>
+          </div>
+          <div class="scroll-tabs" id="typingInputModeTabs">
+            <button class="pill-btn active" data-tmode="words" type="button">Gross Words</button>
+            <button class="pill-btn" data-tmode="keys" type="button">Keystrokes (÷ 5)</button>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="muted" id="typingPrimaryLabel" for="typingPrimaryInput">Gross Words Typed</label>
+              <input class="input mt-2" id="typingPrimaryInput" type="number" min="0" step="1" placeholder="e.g. 460" value="460" />
+            </div>
+            <div>
+              <label class="muted" for="typingErrorsInput">Error Words</label>
+              <input class="input mt-2" id="typingErrorsInput" type="number" min="0" step="1" placeholder="e.g. 12" value="12" />
+            </div>
+          </div>
+          <div class="mt-2">
+            <label class="muted" for="typingMinsInput">Duration (Minutes)</label>
+            <input class="input mt-2" id="typingMinsInput" type="number" min="0.5" step="0.5" placeholder="e.g. 10" value="10" />
+          </div>
+
+          <div class="stat-grid">
+            <div class="stat-box">
+              <div class="stat-lbl">Gross WPM</div>
+              <div class="stat-num" id="outGrossWpm">46.0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-lbl">Net WPM</div>
+              <div class="stat-num" id="outNetWpm" style="color:var(--cyan);">44.8</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-lbl">Accuracy %</div>
+              <div class="stat-num" id="outAccuracy" style="color:var(--emerald);">97.4%</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-lbl">Error %</div>
+              <div class="stat-num" id="outErrorPct" style="color:var(--amber);">2.6%</div>
+            </div>
+          </div>
+
+          <div id="typingVerdictBox" class="mt-3" style="padding:12px;border-radius:12px;font-weight:800;text-align:center;"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation Bar -->
+  <nav class="bottom-nav" aria-label="Main Navigation">
+    <button class="nav-btn active" data-view="home" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+      <span>Home</span>
+    </button>
+    <button class="nav-btn" data-view="videos" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      <span>SSC (70)</span>
+    </button>
+    <button class="nav-btn" data-view="bcom" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+      <span>B.Com</span>
+    </button>
+    <button class="nav-btn" data-view="timer" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
+      <span>Timer</span>
+    </button>
+    <button class="nav-btn" data-view="tools" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span>Tools</span>
+    </button>
+  </nav>
+
+  <!-- Explain Topic Drawer/Modal -->
+  <div class="modal-backdrop" id="explainModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="card-head">
+        <div>
+          <span class="badge" id="explainBadge">Topic</span>
+          <div class="card-title mt-2" id="explainTitle">Concept &amp; Exam Trick</div>
+        </div>
+        <button class="icon-btn" id="closeExplainBtn" type="button" aria-label="Close">✕</button>
+      </div>
+      <div style="background:rgba(2,6,23,0.6);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;">
+        <div style="font-size:11px;font-weight:800;color:var(--cyan);text-transform:uppercase;letter-spacing:0.05em;">2-Line Concept Tip</div>
+        <p id="explainConcept" style="margin:6px 0 0;font-size:13.5px;color:#E2E8F0;"></p>
+      </div>
+      <div style="background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);border-radius:12px;padding:12px;">
+        <div style="font-size:11px;font-weight:800;color:#34D399;text-transform:uppercase;letter-spacing:0.05em;">Key Exam Trick</div>
+        <p id="explainTrick" style="margin:6px 0 0;font-size:13.5px;color:#E2E8F0;"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings & Backup Modal -->
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="card-head">
+        <div class="card-title">Settings &amp; JSON Backup</div>
+        <button class="icon-btn" id="closeSettingsBtn" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="muted" style="margin-bottom:12px;">
+        All progress, video notes, timetable ticks, timer streaks, and mistake logs are stored locally in <code>localStorage</code> and persist offline.
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <button class="btn-primary" id="exportJsonBtn" type="button">Export Full Backup (.json)</button>
+        <label class="sec-btn" style="justify-content:center;padding:11px;cursor:pointer;">
+          <span>Import Backup (.json)</span>
+          <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none;" />
+        </label>
+        <button class="btn-danger" id="askResetBtn" type="button">Reset All Local Data</button>
+      </div>
+      <div id="resetConfirmBox" class="hidden mt-3" style="padding:12px;border-radius:12px;background:rgba(244,63,94,0.14);border:1px solid rgba(244,63,94,0.45);">
+        <div style="font-weight:800;color:#FDA4AF;margin-bottom:6px;">Confirm Full Reset?</div>
+        <div class="muted" style="margin-bottom:10px;">This clears all completed checkboxes, notes, timer streaks, and mistake logs. Export a JSON backup first if needed.</div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-danger" id="confirmResetBtn" type="button" style="flex:1;">Yes, Erase Everything</button>
+          <button class="sec-btn" id="cancelResetBtn" type="button">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ===================== COMPLETE VERIFIED DATASETS ===================== */
+    const SSC_VIDEOS = [
+      // MATHS (24)
+      { id: 'm1', subject: 'Maths', topic: 'Number System', title: 'Number System संख्या पद्धति Class-1', channel: 'Gagan Pratap Maths', url: 'https://www.youtube.com/live/UcyVdjr-ObY?si=MNzKy37l0F-1V3Ml' },
+      { id: 'm2', subject: 'Maths', topic: 'Square Roots', title: 'SQUARE ROOT IN 2 SECONDS', channel: 'PARMAR SSC', url: 'https://youtu.be/y4-V2pqavwE?si=Y1kF8AH3HDhvRWL8' },
+      { id: 'm3', subject: 'Maths', topic: 'Percentages', title: 'Percentage Complete Class 1', channel: 'Gagan Pratap Maths', url: 'https://www.youtube.com/live/Mw24B9wr1Ss?si=RHIKURkL3KufU1th' },
+      { id: 'm4', subject: 'Maths', topic: 'Averages', title: 'Average / औसत Class 19 Daftar Series', channel: 'Vidyagram / Aditya Ranjan Sir', url: 'https://www.youtube.com/live/Xikf0JWkhRM?si=8wf5sAm-GLxHn_FY' },
+      { id: 'm5', subject: 'Maths', topic: 'Simple Interest', title: 'Simple Interest Complete in One Class', channel: 'Gagan Pratap Maths', url: 'https://www.youtube.com/live/CcmmZogs1u0?si=OvRCzfoMvr9Hskom' },
+      { id: 'm6', subject: 'Maths', topic: 'Compound Interest', title: 'Compound Interest Complete in 1 Class', channel: 'Gagan Pratap Maths', url: 'https://www.youtube.com/live/cJkyvZxSUTQ?si=whIwz1QbEf6yizxM' },
+      { id: 'm7', subject: 'Maths', topic: 'Profit & Loss (1)', title: 'Profit & Loss Class-1', channel: 'Gagan Pratap Maths', url: 'https://www.youtube.com/live/190VXpEnrOQ?si=0HgVQM4S7xDF0tH6' },
+      { id: 'm8', subject: 'Maths', topic: 'Profit & Loss (2)', title: 'Profit & Loss Class-2', channel: 'Gagan Pratap Maths', url: 'https://www.youtube.com/live/N4ZwwM-quH4?si=Oam3BPLOLI11JbtI' },
+      { id: 'm9', subject: 'Maths', topic: 'Discount', title: 'Discount Complete Maths Batch', channel: 'Gagan Pratap Maths', url: 'https://www.youtube.com/live/_fnLOxc6eCw?si=-6h4neVOnT9JYnVn' },
+      { id: 'm10', subject: 'Maths', topic: 'Partnership & Age', title: 'Age and Partnership Class 17 Daftar Series', channel: 'Vidyagram / Aditya Ranjan Sir', url: 'https://www.youtube.com/live/qKPO1IKkITc?si=2Mi0IcmQJH1vjwXm' },
+      { id: 'm11', subject: 'Maths', topic: 'Mixture & Alligation', title: 'MIXTURE AND ALLIGATION ONE SHOT FRB 2026', channel: 'PARMAR SSC / Bhutesh Sir', url: 'https://youtu.be/VPRC6yrKsyg?si=OEr5WVd3-CJB5OuO' },
+      { id: 'm12', subject: 'Maths', topic: 'Time & Distance', title: 'TIME AND DISTANCE FRB 2026', channel: 'PARMAR SSC / Bhutesh Sir', url: 'https://youtu.be/LKLLCqsWpIo?si=6AGpqpqu53Y0wEct' },
+      { id: 'm13', subject: 'Maths', topic: 'Boat & Stream', title: 'Boat & Stream SSC GD 2026 Questions', channel: 'ScaleUp Selections / Shivam Sir', url: 'https://youtu.be/UgTltTKs1CQ?si=7HXsPgylnVbXVk1a' },
+      { id: 'm14', subject: 'Maths', topic: 'Time & Work', title: 'Time & Work Basic Concepts Class-01', channel: 'Vidyagram / Aditya Ranjan Sir', url: 'https://www.youtube.com/live/Rrbo-YEPKrM?si=ze3ncOwiiaOTvayt' },
+      { id: 'm15', subject: 'Maths', topic: 'Pipe & Cistern', title: 'Day 38 Complete Pipe and Cistern', channel: 'SelectionWay / Aditya Sir', url: 'https://www.youtube.com/live/vO_0Rm4Qd3w?si=cdMTg_aX-ro-q1G_' },
+      { id: 'm16', subject: 'Maths', topic: 'Algebra', title: 'Complete Algebra बीजगणित SSC CGL 2026', channel: 'Gagan Pratap Maths', url: 'https://youtu.be/s4IHI5XMh0k?si=8VEkGRz7o4nEFTXS' },
+      { id: 'm17', subject: 'Maths', topic: 'Geometry (Playlist)', title: 'Geometry by Rakesh Yadav Sir (Playlist)', channel: 'Rakesh Yadav Sir', url: 'https://youtube.com/playlist?list=PLoMiZRRlvbStZ0GjUaV3-IsSIYgP14RWS&si=Tf-OVdSuPg73K-F9', isPlaylist: true },
+      { id: 'm18', subject: 'Maths', topic: 'Geometry (Complete)', title: 'Geometry Complete 51 Hours', channel: 'Gagan Pratap Maths', url: 'https://youtu.be/EBYNCG2Q30A?si=64AGVK-gOESoqUKC' },
+      { id: 'm19', subject: 'Maths', topic: 'Mensuration', title: 'Complete Mensuration 2D & 3D', channel: 'Gagan Pratap Maths', url: 'https://youtu.be/GBmwitkodwI?si=1FrBBRv0E31UDwgY' },
+      { id: 'm20', subject: 'Maths', topic: 'Trigonometry', title: 'Trigonometry ONE SHOT Class 10 Ch 8', channel: 'Ritik Mishra - 9th & 10th', url: 'https://youtu.be/wdaBwIv7Jso?si=3vBblCqedAnabmqS' },
+      { id: 'm21', subject: 'Maths', topic: 'Height & Distance', title: 'Complete Height & Distance Zero to Hero', channel: 'Gagan Pratap Maths', url: 'https://youtu.be/Ndm8iZqKsx4?si=yzhJIBtZ1FQF60M2' },
+      { id: 'm22', subject: 'Maths', topic: 'Complementary Angles', title: 'Complementary Angle', channel: 'SelectionWay Maths / Gagan Pratap Sir', url: 'https://youtu.be/x_sVpA0f540?si=IFNNLVgjrYMQ0NfV' },
+      { id: 'm23', subject: 'Maths', topic: 'Statistics', title: 'COMPLETE STATISTICS 3 घंटे में खत्म', channel: 'Vidyagram / Aditya Ranjan Sir', url: 'https://www.youtube.com/live/fz-Ldy6PaFc?si=o5PqArI1ODnwhNtT' },
+      { id: 'm24', subject: 'Maths', topic: 'Probability', title: 'Complete Probability Basic to High Level', channel: 'Gagan Pratap Maths', url: 'https://youtu.be/OXfECwkl7Dc?si=lSwS6Ekq5Ixb6UGi' },
+
+      // ENGLISH (17)
+      { id: 'e1', subject: 'English', topic: 'Vocabulary & Comprehension', title: 'Vocabulary + comprehension Class 01', channel: 'ENGLISH BY JAIDEEP SINGH', url: 'https://www.youtube.com/live/s6_UigF67b8?si=BLJD1BGJ0oZ-ox9A' },
+      { id: 'e2', subject: 'English', topic: 'Complete Grammar', title: 'पूरा Grammar एक class में ! 10 Hour Nonstop', channel: 'English by Neetu Mam', url: 'https://youtu.be/T9uTC6esGJg?si=i6hjhj6_2ME-V5el' },
+      { id: 'e3', subject: 'English', topic: 'Synonyms', title: 'SSC CGL 2026 ALL SYNONYMS', channel: 'ENGLISH BY JAIDEEP SINGH', url: 'https://www.youtube.com/live/0-tyxpAGMFo?si=6h_GMc1qhyuFM_pH' },
+      { id: 'e4', subject: 'English', topic: 'Antonyms', title: 'SSC CGL 2026 ALL ANTONYMS', channel: 'ENGLISH BY JAIDEEP SINGH', url: 'https://www.youtube.com/live/CtMYG9E6hAc?si=ty42wcD9voBi2li2' },
+      { id: 'e5', subject: 'English', topic: 'Homonyms & Homophones', title: 'SSC CGL 2026 Homonyms & Homophones', channel: 'English With Rani Mam', url: 'https://www.youtube.com/live/pv0Gbr1P39Y?si=gou0_3UweUmH5Ux8' },
+      { id: 'e6', subject: 'English', topic: 'One-Word Substitution', title: 'Most Repeated One Word Substitutions', channel: 'ENGLISH BY JAIDEEP SINGH', url: 'https://www.youtube.com/live/8LlRDO5LTrA?si=l6v-gahlgcFbvlLh' },
+      { id: 'e7', subject: 'English', topic: 'Spellings', title: 'All Spellings Of SSC CGL 2026 Class-02', channel: 'English by Neetu Mam', url: 'https://www.youtube.com/live/ERtH7FPZv7w?si=eThEV0jbnGzJC9dm' },
+      { id: 'e8', subject: 'English', topic: 'Spot the Error', title: 'Spotting Errors Asked in 2026 Exams', channel: 'English With Rani Mam', url: 'https://www.youtube.com/live/P5ibkW5Dbwk?si=WNzNlCWLnIn0Dwhn' },
+      { id: 'e9', subject: 'English', topic: 'Sentence Improvement', title: 'CGL 2026 Sentence Improvement Complete Class', channel: 'English by Neetu Mam', url: 'https://www.youtube.com/live/MwRZk74eKsA?si=LnCdd8uGWY9W7I-3' },
+      { id: 'e10', subject: 'English', topic: 'Fill in the Blanks', title: 'Golden Rules Fill In The Blanks Part 01', channel: 'KD LIVE / Neetu Mam', url: 'https://youtu.be/ONA8Ze9FLB4?si=0dJlQJkk-Hh_UbuV' },
+      { id: 'e11', subject: 'English', topic: 'Sentence Rearrangement', title: 'Complete Sentence Rearrangement in One Class', channel: 'Tarun Grover', url: 'https://youtu.be/Gh6-zKMCZyQ?si=OYppNbKC045xqDTy' },
+      { id: 'e12', subject: 'English', topic: 'Active & Passive Voice', title: 'Active and Passive Voice Episode 09', channel: 'Vidyagram / Jai Sir', url: 'https://www.youtube.com/live/0yjaXlEZ4o0?si=ppbbfZILDu_1Lp-g' },
+      { id: 'e13', subject: 'English', topic: 'Direct / Indirect Narration', title: 'Narration in One Shot', channel: 'Rakesh Yadav / Jaideep Sir', url: 'https://youtu.be/gHe9Usy0atg?si=nMHBe1cAhTmkEXju' },
+      { id: 'e14', subject: 'English', topic: 'Sentence Structure', title: 'SSC CGL English Sentence Structure', channel: 'RWA SSC EXAMS / Vipin Bhati Sir', url: 'https://www.youtube.com/live/mXAsGoI2z50?si=vQvdJ0_ztOR8JVh8' },
+      { id: 'e15', subject: 'English', topic: 'Cloze Test', title: 'Cloze Test Full Concept 5 Marks पक्के', channel: 'English by Neetu Mam', url: 'https://www.youtube.com/live/iEPjTlDfjME?si=QA5U2WBbAw49joM1' },
+      { id: 'e16', subject: 'English', topic: 'Reading Comprehension', title: 'SSC CGL 2026 Reading Comprehension 10 Marks Strategy', channel: 'Adda247 SSC Exams', url: 'https://www.youtube.com/live/g-ce9Dh87-0?si=BpkgqxrmdCB0EOFk' },
+      { id: 'e17', subject: 'English', topic: 'Idioms & Phrases', title: 'Important Top 100 Idioms & Phrases', channel: 'English With Rani Mam', url: 'https://www.youtube.com/live/mkBeXAhPdF4?si=k62QFiK96Li0Be79' },
+
+      // GK (10)
+      { id: 'g1', subject: 'GK', topic: 'History', title: 'HISTORY ONE SHOT LECTURE FOR SSC CGL 2026', channel: 'PARMAR SSC', url: 'https://www.youtube.com/live/LPuWoqQNUuM?si=oAmXC4_ldOhF3nVQ' },
+      { id: 'g2', subject: 'GK', topic: 'Art & Culture: Architecture', title: 'Art & Culture Marathon – Indian Architecture', channel: 'Parcham Classes', url: 'https://www.youtube.com/live/kXkUOtILS5c?si=Ea6qsC64X8A6j3Vj' },
+      { id: 'g3', subject: 'GK', topic: 'Art & Culture: Dance & Music', title: 'Art & Culture: Dance & Music Marathon', channel: 'Parcham Classes', url: 'https://www.youtube.com/live/WigRi2zKFkQ?si=RsFdtKkmFmyh7CJY' },
+      { id: 'g4', subject: 'GK', topic: 'Static GK: Festivals', title: 'SSC EXAMS 2026-27 FESTIVALS ONE SHOT', channel: 'PARMAR SSC', url: 'https://www.youtube.com/live/FLyiKt1i_nY?si=dkxoVsRYVawy9X6H' },
+      { id: 'g5', subject: 'GK', topic: 'Static GK: Books & Authors', title: 'Books And Authors Most Important MCQs', channel: 'Rakesh Yadav / Yash Rawat Sir', url: 'https://www.youtube.com/live/ntlWtVYcpuI?si=ruV-tWwMS0nv4ab1' },
+      { id: 'g6', subject: 'GK', topic: 'Physical Geography', title: 'Complete Physical Geography One Shot', channel: 'SSC Wallah / Krati Mam', url: 'https://www.youtube.com/live/h3kijjiCdPk?si=Z_VRHlPbprhX-zOW' },
+      { id: 'g7', subject: 'GK', topic: 'Economics', title: 'ECONOMICS BOMB SHOT FOR SSC CGL', channel: 'PARMAR SSC', url: 'https://www.youtube.com/live/coxlG4yPKJ0?si=AgAc4nqwdzpQEHhI' },
+      { id: 'g8', subject: 'GK', topic: 'Indian Polity', title: 'POLITY BOMB SHOT FOR SSC CGL', channel: 'PARMAR SSC', url: 'https://www.youtube.com/live/8PMDYIdqjwE?si=nqt1bDUXYSyZOwFu' },
+      { id: 'g9', subject: 'GK', topic: 'Science & Tech', title: 'SSC CPO / CHSL 2026 Science & Tech One Shot', channel: 'RWA SSC EXAMS / Rahul Paliwal Sir', url: 'https://www.youtube.com/live/gP4q1wqX2vg?si=-dVtb7PeL06mG8GG' },
+      { id: 'g10', subject: 'GK', topic: 'Current Affairs', title: 'SSC CHSL 2026 MOST IMPORTANT CURRENT AFFAIRS', channel: 'PARMAR SSC', url: 'https://www.youtube.com/live/j7zexuW4iXU?si=LNh9N6a4LE0ppYS_' },
+
+      // REASONING (19)
+      { id: 'r1', subject: 'Reasoning', topic: 'Analogy', title: 'Analogy – New Pattern One Shot (Apr 2026)', channel: 'Reasoning By Piyush Varshney', url: 'https://youtu.be/2x7GdSIsNTg?si=o0uxzKT0pnam_lgO' },
+      { id: 'r2', subject: 'Reasoning', topic: 'Classification / Odd One Out', title: 'ODD ONE OUT One Shot – Day 6 (Jun 2026)', channel: 'Adda247 / Sahil Tiwari Sir', url: 'https://www.youtube.com/watch?v=teOZk2727u8' },
+      { id: 'r3', subject: 'Reasoning', topic: 'Number Series', title: 'Number Series One Shot – Day 19 (Jun 2026)', channel: 'Adda247 / Sahil Tiwari Sir', url: 'https://www.youtube.com/watch?v=CKPSObDn8Ns' },
+      { id: 'r4', subject: 'Reasoning', topic: 'Non-Verbal (Pattern / Embedded / Punched Hole)', title: 'Non Verbal Reasoning – All Types Tricks (Sep 2026)', channel: 'SSC Marathon 2026', url: 'https://www.youtube.com/watch?v=YfwfXSEvRnk' },
+      { id: 'r5', subject: 'Reasoning', topic: 'Logical / Analytical Reasoning', title: 'Analytical Reasoning One Shot – FRB 2026 (Jun 2026)', channel: 'PARMAR SSC / Kamal Sir', url: 'https://www.youtube.com/watch?v=cgpdhnvP1E8' },
+      { id: 'r6', subject: 'Reasoning', topic: 'Syllogism (2026 One-Shot)', title: 'Syllogism One Shot – FRB 2026 (May 2026)', channel: 'PARMAR SSC / Kamal Sir', url: 'https://www.youtube.com/watch?v=JJztEJRxxVM' },
+      { id: 'r7', subject: 'Reasoning', topic: 'Venn Diagrams', title: 'Venn Diagram Complete – 2026 (Feb 2026)', channel: 'Adda247 / Sahil Tiwari Sir', url: 'https://www.youtube.com/watch?v=X4YmUDRqu1I' },
+      { id: 'r8', subject: 'Reasoning', topic: 'Coding-Decoding', title: 'Coding Decoding One Shot 2026 (Jun 2026)', channel: 'Reasoning By Piyush Varshney', url: 'https://www.youtube.com/watch?v=jOtk7JzaM_g' },
+      { id: 'r9', subject: 'Reasoning', topic: 'Calendar', title: 'Calendar One Shot – Day 29 (Jul 2026)', channel: 'Adda247 / Sahil Tiwari Sir', url: 'https://www.youtube.com/watch?v=dsA9hkROmGE' },
+      { id: 'r10', subject: 'Reasoning', topic: 'Clock', title: 'Clock Reasoning One Shot (Jan 2026)', channel: 'Reasoning By Piyush Varshney', url: 'https://www.youtube.com/watch?v=DmdHVxTVx9o' },
+      { id: 'r11', subject: 'Reasoning', topic: 'Direction & Distance', title: 'Direction & Distance – New Pattern One Shot (Feb 2026)', channel: 'Reasoning By Piyush Varshney', url: 'https://www.youtube.com/watch?v=qShYJQWBkgk' },
+      { id: 'r12', subject: 'Reasoning', topic: 'Table-Based New Pattern', title: 'SSC EXAM Table Based New Pattern Question (Oct 2026)', channel: 'Reasoning By Piyush Varshney', url: 'https://www.youtube.com/watch?v=KaULRDeAwh4' },
+      { id: 'r13', subject: 'Reasoning', topic: 'Machine Input (Table-Based)', title: 'New Pattern – Machine Input (Oct 2026)', channel: 'Reasoning By Piyush Varshney', url: 'https://www.youtube.com/watch?v=mDbNTHaDwYY' },
+      { id: 'r14', subject: 'Reasoning', topic: 'Blood Relation', title: 'Blood Relation – New Pattern One Shot (May 2026)', channel: 'Reasoning By Piyush Varshney', url: 'https://www.youtube.com/watch?v=6uUWbFxxWys' },
+      { id: 'r15', subject: 'Reasoning', topic: 'Ranking', title: 'Ranking – New Pattern One Shot (May 2026)', channel: 'Reasoning By Piyush Varshney', url: 'https://www.youtube.com/watch?v=V-Z_USTfbW8' },
+      { id: 'r16', subject: 'Reasoning', topic: 'Seating Arrangement', title: 'Seating Arrangement One Shot 2026 (Oct 2026)', channel: 'Reasoning By Piyush Varshney', url: 'https://www.youtube.com/watch?v=FGjE6310SfI' },
+      { id: 'r17', subject: 'Reasoning', topic: 'Cube & Cuboid', title: 'Cube & Cuboid One Shot 2026 (Nov 2026)', channel: 'Reasoning By Piyush Varshney', url: 'https://www.youtube.com/watch?v=1-7_SES-k-Y' },
+      { id: 'r18', subject: 'Reasoning', topic: 'New-Pattern Mixed Mock', title: 'Reasoning Mock Test 09 – New Questions (Sep 2026)', channel: 'Reasoning By Piyush Varshney', url: 'https://www.youtube.com/watch?v=Apn75Mt2zSs' },
+      { id: 'r19', subject: 'Reasoning', topic: 'Syllogism (Backup Playlist)', title: 'Syllogism – By Piyush Varshney (Playlist)', channel: 'Reasoning By Piyush Varshney', url: 'https://youtube.com/playlist?list=PL9zUT-wt5ugq7Vx-IU7jjH1w4HMO6TIZT&si=jtSTqZ-p0GLRNU35', isPlaylist: true }
+    ];
+
+    // B.COM 4TH SEM CORPORATE ACCOUNTING (26 VERBATIM LINKS FROM CHAT HISTORY)
+    const BCOM_VIDEOS = [
+      { id: 'b1', unit: 'Unit I', priority: '99% MUST DO', probNum: 99, title: 'Forfeiture & Re-Issue of Shares | Capital Reserve (Part 6)', channel: 'Chapter Commerce', note: 'Core foundation for NBU 12M share issue question — forfeiture, re-issue discount & Capital Reserve.', url: 'https://youtu.be/DDw2yrMhKUo?si=Aud2JR3U1T2cjyWt' },
+      { id: 'b2', unit: 'Unit I', priority: '99% MUST DO', probNum: 99, title: 'Pro-Rata Allotment of Shares (Part 8 — Issue of Shares)', channel: 'Chapter Commerce', note: 'Directly matches NBU 10/10 guaranteed 12M pro-rata + forfeiture + Cash Book pattern.', url: 'https://youtu.be/OI7bKI_vjLA?si=c93QC8_2cpaBy7iw' },
+      { id: 'b3', unit: 'Unit I', priority: '65% HIGH (6M)', probNum: 65, title: 'Buyback of Shares — Complete Practical Playlist', channel: 'Hemal Sir', note: 'Asked as 6M practical in 2026 Major (Q2e) & 2022 Prog (Q5a) — focus on entries & CRR.', url: 'https://youtube.com/playlist?list=PL_JQUKZbOIhFqqhLuWWDWWOLqNYqkHKl3&si=RXYcp7yAxY6ckr-I', isPlaylist: true },
+      { id: 'b4', unit: 'Unit I', priority: '65% HIGH (6M)', probNum: 65, title: 'Bonus & Rights Issue — One Shot (100% Coverage)', channel: 'CA Hardik Manchanda', note: 'Covers Bonus journal entries (2022 Hons 6M/3M) + Bonus vs. Rights theory (2026 Major & DSC).', url: 'https://www.youtube.com/live/e_U8AE8SNyo?si=ABJ2hk4snHBu2b8c' },
+      { id: 'b5', unit: 'Unit I', priority: '65% HIGH (6M)', probNum: 65, title: 'Redemption of Preference Shares — One Shot', channel: 'CA Hardik Manchanda', note: 'Covers Section 55 provisions (asked almost every year) + fresh issue & CRR numericals.', url: 'https://www.youtube.com/live/fiqwE-sHJAw?si=PYeysvGYziFo-Ru-' },
+      { id: 'b6', unit: 'Unit I', priority: 'THEORY (3M)', probNum: 30, title: 'Introduction to Underwriting of Shares & Debentures (Part 1)', channel: 'Chapter Commerce', note: 'Theory Focus — FYUGP syllabus limits underwriting to conceptual/short-note questions (3M).', url: 'https://youtu.be/tSqYGxnuu0E?si=-dKeEuV2HMCTPFbc' },
+      { id: 'b7', unit: 'Unit II', priority: '60% HIGH (12M/6M)', probNum: 60, title: 'Preparation of Final Accounts of Companies (Schedule III)', channel: 'Hemal Sir', note: 'Full playlist for Schedule III Statement of P&L & Balance Sheet (12M in 2026 DSC + 6M Proforma).', url: 'https://youtube.com/playlist?list=PL_JQUKZbOIhEhDdgFkmhceoRalLmt5xky&si=06_6p57yhH9bivQr', isPlaylist: true },
+      { id: 'b8', unit: 'Unit III', priority: '85% VERY HIGH', probNum: 85, title: 'Valuation of Goodwill — One Shot (All Methods)', channel: 'Chapter Commerce', note: 'Average Profit, Super Profit & Capitalisation methods (2026 Major Q2b, 2024 Prog Q2).', url: 'https://youtu.be/VrUdRC8dYfc?si=0MdxhT_ErsUvLbPA' },
+      { id: 'b9', unit: 'Unit III', priority: '85% VERY HIGH', probNum: 85, title: 'Valuation of Shares (Part 1) — Introduction, Purpose & Factors', channel: 'Chapter Commerce', note: 'Concept foundation + short-note theory for share valuation questions.', url: 'https://youtu.be/3eT73nH83NY?si=HJ1DOVAsjSaTV4F9' },
+      { id: 'b10', unit: 'Unit III', priority: '85% VERY HIGH', probNum: 85, title: 'Valuation of Shares (Part 2) — Net Asset / Intrinsic Value Method', channel: 'Chapter Commerce', note: 'One Shot numericals — directly tested in 2022 Prog Q2 (12M) & 2021 Prog Q2 (12M).', url: 'https://youtu.be/oP5OIPEdVVc?si=s0scILoq9IkXOgAW' },
+      { id: 'b11', unit: 'Unit III', priority: '85% VERY HIGH', probNum: 85, title: 'Valuation of Shares (Part 3) — Dividend Yield Method', channel: 'Chapter Commerce', note: 'Concept & numericals — directly tested in 2026 DSC Q2d (6M) & 2021 Hons Q5e (6M).', url: 'https://youtu.be/wJJz4MDT6IQ?si=2oiBfd7ZlJQQ8CiB' },
+      { id: 'b12', unit: 'Unit III', priority: '85% VERY HIGH', probNum: 85, title: 'Valuation of Shares (Part 4) — Earning Capacity / Capitalisation', channel: 'Chapter Commerce', note: 'Completes Yield & Fair Value share valuation formulas for 6M/12M exams.', url: 'https://youtu.be/OmLT1lyH1Ts?si=uobTDMCLHbxg4tWC' },
+      { id: 'b13', unit: 'Unit III', priority: 'PRACTICE', probNum: 50, title: 'Corporate Accounting Practice Series (Additional Playlist)', channel: 'YouTube Playlist', note: 'Extra practice playlist saved between Valuation of Shares and Amalgamation.', url: 'https://youtube.com/playlist?list=PL_KOL9-w4aaCPF-XK9YJ1v35BFA1hghkQ&si=vs51MyKBqLiq7YGZ', isPlaylist: true },
+      { id: 'b14', unit: 'Unit IV-A', priority: '75% HIGH', probNum: 75, title: 'Internal Reconstruction (Part 1) — Introduction & Journal Entries', channel: 'Chapter Commerce', note: 'Core Capital Reduction Account entries — matches 2026 Major Q2d, 2024 Prog Q4 & 2021 Hons Q2.', url: 'https://youtu.be/S1lcajBsDTA?si=WqO5HJ1f3nx__uA-' },
+      { id: 'b15', unit: 'Unit IV-A', priority: '75% HIGH', probNum: 75, title: 'Internal Reconstruction (Part 2) — Numericals & Journal Entries', channel: 'Chapter Commerce', note: 'Step-by-step numericals for writing off accumulated losses & fictitious assets.', url: 'https://youtu.be/Y63Qlga5DoU?si=U-z0hopqc5vs0lOa' },
+      { id: 'b16', unit: 'Unit IV-A', priority: '75% HIGH', probNum: 75, title: 'Internal Reconstruction (Part 3) — Practice Questions', channel: 'Chapter Commerce', note: 'Exam-style practice problems with share capital alteration & creditors sacrifice.', url: 'https://youtu.be/1wR15B5BS3c?si=7RxqSS2kFNIptXK1' },
+      { id: 'b17', unit: 'Unit IV-A', priority: '75% HIGH', probNum: 75, title: 'Internal Reconstruction (Part 4) — Most Important Numericals', channel: 'Chapter Commerce', note: 'High-yield exam revision sums (drafting a scheme is excluded in NBU syllabus).', url: 'https://youtu.be/AhTbPF3saz4?si=n0BIg9BQQfNmyovq' },
+      { id: 'b18', unit: 'Unit IV-B', priority: '90% THEORY', probNum: 90, title: 'Amalgamation of Companies (Part 1) — Introduction in Detail', channel: 'Chapter Commerce', note: 'AS-14 conditions for Merger vs. Purchase — asked in almost every NBU theory section.', url: 'https://youtu.be/SyX4cO9pcVM?si=y18GJxfw8NVJxWSo' },
+      { id: 'b19', unit: 'Unit IV-B', priority: '55% PRACTICAL', probNum: 55, title: 'Amalgamation of Companies (Part 2) — Accounting Treatment & Entries', channel: 'Chapter Commerce', note: 'Journal entries in Transferor & Transferee company books (Pooling vs. Purchase).', url: 'https://youtu.be/l5vE0-Xfgcw?si=DhsvXHMoowolhHig' },
+      { id: 'b20', unit: 'Unit IV-B', priority: '55% PRACTICAL', probNum: 55, title: 'Amalgamation of Companies (Part 3) — Important Numericals', channel: 'Chapter Commerce', note: 'Full Purchase Consideration & ledger/journal problem solving.', url: 'https://youtu.be/H2rv8tewPUs?si=2Z6e_mMjCxcWUcyk' },
+      { id: 'b21', unit: 'Unit IV-B', priority: '55% PRACTICAL', probNum: 55, title: 'Amalgamation of Companies (Part 4) — Important Numericals', channel: 'Chapter Commerce', note: 'Extended amalgamation numericals for 12-mark exam readiness.', url: 'https://youtu.be/2j-7AzJfnvU?si=5Q4PbaQI6bOpCAaf' },
+      { id: 'b22', unit: 'Unit IV-B', priority: '55% PRACTICAL', probNum: 55, title: 'Amalgamation of Companies (Part 5) — Practice Question', channel: 'Chapter Commerce', note: 'Comprehensive exam practice question covering balance sheet closure & opening.', url: 'https://youtu.be/U4Gj4OV60P8?si=vshEPebn0rhfod9q' },
+      { id: 'b23', unit: 'Unit IV-B', priority: 'OPTIONAL', probNum: 15, title: 'Amalgamation (Part 6) — Inter-Company Owings & Stock', channel: 'Chapter Commerce', note: 'Low Priority — NBU FYUGP syllabus explicitly excludes inter-company holdings.', url: 'https://youtu.be/rJB_6HU_PsA?si=fPpj86B09_tLgt43' },
+      { id: 'b24', unit: 'Unit IV-B', priority: '55% PRACTICAL', probNum: 55, title: 'Amalgamation (Part 7) — Face Value vs. Market Value of Shares', channel: 'Chapter Commerce', note: 'Handling share issue at premium/market value in Purchase Consideration.', url: 'https://youtu.be/cyiotiIZrtM?si=35iL4oK0oHxs64d7' },
+      { id: 'b25', unit: 'Unit IV-B', priority: '55% PRACTICAL', probNum: 55, title: 'Amalgamation (Part 8) — Problem of Fraction Shares', channel: 'Chapter Commerce', note: 'Handling cash settlement for fractional share entitlements during merger.', url: 'https://youtu.be/oaAZL2Thnps?si=oG_dxubHYw8ewrQa' },
+      { id: 'b26', unit: 'Unit IV-B', priority: '55% PRACTICAL', probNum: 55, title: 'Amalgamation (Part 9) — Intrinsic Value Method (Purchase Consideration)', channel: 'Chapter Commerce', note: 'Links Unit III share valuation with Unit IV Purchase Consideration calculations.', url: 'https://youtu.be/WDaIFOSTgss?si=YPa_LSk_YZ2HlhEP' }
+    ];
+
+    const PYQ_PATTERNS = [
+      { rank: 1, title: 'Issue of Shares (Pro-Rata, Forfeiture & Re-issue)', unit: 'Unit I', freq: '10 / 10 papers (Every Year)', prob: 99, tag: '99% MUST DO', color: '#F43F5E', marks: '12 Marks', focus: 'Pro-rata allotment table, calls-in-arrear, forfeiture at premium, re-issue discount, Capital Reserve & Cash Book.' },
+      { rank: 2, title: 'Valuation of Goodwill & Shares', unit: 'Unit III', freq: '7 / 10 papers (Incl. 2026 Major & DSC)', prob: 85, tag: '85% VERY HIGH', color: '#F59E0B', marks: '6M / 12M', focus: 'Super Profit & Capitalisation of Goodwill; Net Asset (Intrinsic Value) & Dividend/Earning Yield Method of Shares.' },
+      { rank: 3, title: 'Holding Companies: Consolidated Balance Sheet (AS-21)', unit: 'Unit V (Major Only)', freq: '4 / 6 Hons/Major (Incl. 2026 Major Q5)', prob: 80, tag: '80% MAJOR ONLY', color: '#8B5CF6', marks: '12 Marks', focus: 'Pre/post-acquisition profits, Cost of Control (Goodwill/Cap. Res.), Minority Interest, unrealised profit. MDC/DSC skip.' },
+      { rank: 4, title: 'Internal Reconstruction (Capital Reduction)', unit: 'Unit IV-A', freq: '4 / 10 papers (2026 Major, 2024 Prog, 2021 Hons)', prob: 75, tag: '75% HIGH', color: '#7AA2F7', marks: '6M / 12M', focus: 'Capital Reduction A/c journal entries, writing off P&L Dr. & fictitious assets, revised Balance Sheet.' },
+      { rank: 5, title: 'Buyback & Redemption of Preference Shares', unit: 'Unit I', freq: '4 / 10 papers (Incl. 2026 Major Q2e)', prob: 65, tag: '65% HIGH', color: '#10B981', marks: '6 Marks', focus: 'Buyback journal entries + CRR creation (Sec. 68); Preference redemption out of fresh issue/profits (Sec. 55).' },
+      { rank: 6, title: 'Company Final Accounts (Schedule III)', unit: 'Unit II', freq: '3 / 10 full sums (2026 DSC Q5) + 6M Proforma', prob: 60, tag: '60% HIGH', color: '#3B82F6', marks: '6M / 12M', focus: 'Trial Balance to Schedule III P&L & Balance Sheet (12M) or Schedule III Proforma (6M).' },
+      { rank: 7, title: 'Amalgamation of Companies (AS-14)', unit: 'Unit IV-B', freq: '2 / 10 full sums + heavy 6M theory', prob: 55, tag: '55% PRAC / 90% TH', color: '#A855F7', marks: '12M / 6M', focus: 'Purchase Consideration (Net Asset / Net Payment), Merger vs. Purchase journal entries & AS-14 theory.' }
+    ];
+
+    const BCOM_STUDY_STEPS = [
+      'Master Unit I Pro-Rata + Forfeiture & Re-issue (Videos #1 & #2) — locks a guaranteed 12-mark sum (10/10 papers).',
+      'Finish Unit III Goodwill & Share Valuation (Videos #8–#12) — short, formula-based 6M/12M sums (85% probability).',
+      'Cover Unit IV-A Internal Reconstruction (Videos #14–#17) + Unit I Buyback/Bonus/Redemption (Videos #3–#5) — clean journal-entry sums.',
+      'Practice Unit II Schedule III Final Accounts (Video #7 Playlist) — high priority for DSC (12M in 2026 DSC) + 6M Proforma.',
+      'Complete Unit IV-B Amalgamation Parts 1–5 & 7–9 (skip #23 Part 6) + if Major, practice 1–2 Holding Company (Unit V) sums separately.'
+    ];
+
+    const BCOM_SUBJECTS_PDFS = [
+      {
+        name: 'Corporate Accounting',
+        code: 'ACFIMAJ408 / BMNGMAJ408 / COMDSCB404',
+        pattern: '80 Marks (60 Written + 20 Tutorial)',
+        folderUrl: 'https://drive.google.com/drive/folders/1fcT49Tjs3lwdw2duLm8r5GxY94hbiIns',
+        files: [
+          { label: 'Solved: Corporate Accounting 2026 (Major)', type: 'SOLVED', url: 'https://drive.google.com/file/d/1puItzuvYL2d4yDroul5LHuElMO4_TAZZ/view?usp=drivesdk' },
+          { label: 'Solved: Corporate Accounting 2026 (DSC)', type: 'SOLVED', url: 'https://drive.google.com/file/d/1-XKRhBqcq-psuuj5xDvM5yMJQFD0dmFt/view?usp=drivesdk' },
+          { label: 'Solved: Corporate Accounting 2024 (Hons Revised)', type: 'SOLVED', url: 'https://drive.google.com/file/d/1pC737Yad0hPuyeDmRSOn7MJ2JA2i5YSm/view?usp=drivesdk' },
+          { label: 'Solved: Corporate Accounting 2024 (Programme Old)', type: 'SOLVED', url: 'https://drive.google.com/file/d/13A8Nh6--HyEjzk2j0uMWt9-TRhHQ4ft1/view?usp=drivesdk' },
+          { label: 'Solved: Corporate Accounting 2022 (Hons)', type: 'SOLVED', url: 'https://drive.google.com/file/d/1V2UfxOY49zHLGqeCsgaRIUAx6wpfXw5g/view?usp=drivesdk' },
+          { label: 'Solved: Corporate Accounting 2022 (Programme DSC)', type: 'SOLVED', url: 'https://drive.google.com/file/d/1fD7O8OOOMS2YMejHKLJGnhAJhHOZ5JnF/view?usp=drivesdk' },
+          { label: 'Solved: Corporate Accounting 2021 (Hons)', type: 'SOLVED', url: 'https://drive.google.com/file/d/1ykgC_CRSlo0aHzHofz0DSzWf59CCOwVM/view?usp=drivesdk' },
+          { label: 'Solved: Corporate Accounting 2021 (Programme DSC)', type: 'SOLVED', url: 'https://drive.google.com/file/d/1En0UUvV39CyWd21V3SB7ercfIocTQ8X7/view?usp=drivesdk' },
+          { label: 'PYQ: Corporate Accounting 2020 (Hons CC7)', type: 'PYQ', url: 'https://drive.google.com/file/d/1qnlzqfLA-NB-dzJCYj0igbg20NfLW9Hw/view?usp=drivesdk' },
+          { label: 'PYQ: Corporate Accounting 2020 (Prog DSC6)', type: 'PYQ', url: 'https://drive.google.com/file/d/1jZIs2JYUs96Zc4zDzMLAI0EYop3WWG0b/view?usp=drivesdk' }
+        ]
+      },
+      {
+        name: 'Income Tax Law & Practice',
+        code: 'ACFIMAJ407 / BMNGMAJ407 / COMDSCA404',
+        pattern: '80 Marks (60 Written + 20 Tutorial)',
+        folderUrl: 'https://drive.google.com/drive/folders/16CW3Wol_F___3yhxK-WeEDnP2xEC6bGn',
+        files: [
+          { label: 'Solved: Income Tax 2026 (Marks-Wise Points)', type: 'SOLVED', url: 'https://drive.google.com/file/d/1zYrDPiJ7AbS8ANbZM7tguRGxgAJYSoLd/view?usp=drivesdk' },
+          { label: 'Solved: Income Tax 2025 Paper 1 (FYUGP Old Major)', type: 'SOLVED', url: 'https://drive.google.com/file/d/1sUWsEk489CVHi6BTfs8d0UEecIpAMBT6/view?usp=drivesdk' },
+          { label: 'Solved: Income Tax 2025 Paper 2 (CBCS New Prog)', type: 'SOLVED', url: 'https://drive.google.com/file/d/18uUhqFHs8VKSGiWaY_G68BXhNmxH3kUP/view?usp=drivesdk' },
+          { label: 'Solved: Income Tax 2025 Paper 3 (CBCS New Hons)', type: 'SOLVED', url: 'https://drive.google.com/file/d/1RrtCBQWzd1YvM-5rPnN7Vhtrq41sn_kE/view?usp=drivesdk' },
+          { label: 'Solved: Income Tax 2023 Paper 1 (CBCS Old Prog)', type: 'SOLVED', url: 'https://drive.google.com/file/d/1NcrspfYbIsN-c-9xr_DH-nzwNxBDFSGj/view?usp=drivesdk' },
+          { label: 'Solved: Income Tax 2023 Paper 2 (CBCS Old Hons)', type: 'SOLVED', url: 'https://drive.google.com/file/d/1fdo96LBBIHn5iwpS5U94UHmN96GB3-M1/view?usp=drivesdk' },
+          { label: 'Solved: Income Tax 2022 Paper 1 (CBCS Prog)', type: 'SOLVED', url: 'https://drive.google.com/file/d/1DHmsaELF16mhlf_fzduJn7BmJXhcF8Dp/view?usp=drivesdk' },
+          { label: 'Solved: Income Tax 2022 Paper 2 (CBCS Hons)', type: 'SOLVED', url: 'https://drive.google.com/file/d/1xrMCLP8aKDlkg8UqqM3OX2EvY_8Mde-d/view?usp=drivesdk' },
+          { label: 'Solved: Income Tax 2021 Paper 1 (CBCS Prog)', type: 'SOLVED', url: 'https://drive.google.com/file/d/1YIGQyLxEPkKK5JUWZVVpr84sRKdEH5Iy/view?usp=drivesdk' },
+          { label: 'Solved: Income Tax 2021 Paper 2 (CBCS Hons)', type: 'SOLVED', url: 'https://drive.google.com/file/d/12Kt5j_Nh4Ylw2vF3BFGanaus2vbUpSxa/view?usp=drivesdk' }
+        ]
+      },
+      {
+        name: 'Digital Fluency',
+        code: 'COMDMIN / ACFI-BMNG Minor',
+        pattern: '60 Marks (3/6/12 Points & 8-Row Diff Tables)',
+        folderUrl: 'https://drive.google.com/drive/folders/1U9HUz6oGEjoMTUADmwtfkqo_o_AvEPYB',
+        files: [
+          { label: 'Solved: Digital Fluency 2026 (COMDMIN Final)', type: 'SOLVED', url: 'https://drive.google.com/file/d/118qGy20_k8t_6qmOsBDho2j6iynhqMGu/view?usp=drivesdk' },
+          { label: 'Solved: Digital Fluency 2026 (ACFI-BMNG Final)', type: 'SOLVED', url: 'https://drive.google.com/file/d/1BP0u9eR4TkxQjFb38lvwfR1Y-Cap-Rba/view?usp=drivesdk' },
+          { label: 'Solved: Digital Fluency 2025 (Final)', type: 'SOLVED', url: 'https://drive.google.com/file/d/1sTsIcw7aOKeJzvVXTLO4jvvegHUwkbta/view?usp=drivesdk' },
+          { label: 'Solved: Digital Fluency 2024 (Final)', type: 'SOLVED', url: 'https://drive.google.com/file/d/1cWIXLlolln6no5sAJlU2WN-zzkH4aqzw/view?usp=drivesdk' }
+        ]
+      },
+      {
+        name: 'Environmental Education (VAC)',
+        code: 'ENVEVAC001 / ENVEVSE001',
+        pattern: '80 Marks (60 MCQ Theory + 10 Field + 5 IA + 5 Att.)',
+        folderUrl: 'https://drive.google.com/drive/folders/15OikWKMtzkAAv82SYT9qWhG5UOFTu81-',
+        files: [
+          { label: 'Solved: Environmental Education 2026 (4th Sem VAC)', type: 'SOLVED', url: 'https://drive.google.com/file/d/1NATg3UwhXklZ0gBT64CCF73xlLDHsYOG/view?usp=drivesdk' },
+          { label: 'Solved: Environmental Education 2026 (2nd Sem VAC)', type: 'SOLVED', url: 'https://drive.google.com/file/d/1qAI_SgTQEvRFCAc8tw5YvcYjxP8-XF--/view?usp=drivesdk' },
+          { label: 'PYQ: Environmental Education 2026 (4th Sem VAC)', type: 'PYQ', url: 'https://drive.google.com/file/d/10zOaSRQCoyHy_RxwIwiWgySxvQmX2xPi/view?usp=drivesdk' },
+          { label: 'PYQ: Environmental Education 2025 (1st Sem VAC)', type: 'PYQ', url: 'https://drive.google.com/file/d/1Ip4MzZZBKWFXdAaGfgnszuR1lXO5Nj9w/view?usp=drivesdk' },
+          { label: 'PYQ: Environmental Education 2024 (1st Sem VAC)', type: 'PYQ', url: 'https://drive.google.com/file/d/1DXZQZKrshP_FimY5PUn_u30EasCvau_-/view?usp=drivesdk' }
+        ]
+      },
+      {
+        name: 'Gender Studies (IDC)',
+        code: 'SOC5IDC436',
+        pattern: '60 Marks (40 MCQ Theory + 20 Tutorial)',
+        folderUrl: 'https://drive.google.com/drive/folders/1qoes2pwL-TwS4-Yk1hbz5KQDVVV-w_u-',
+        files: [
+          { label: 'PYQ: Gender Studies 2026 (4th Sem IDC)', type: 'PYQ', url: 'https://drive.google.com/file/d/13Xu0zWYDfHbT87iS_iCcfVcqF4mD-4vA/view?usp=drivesdk' },
+          { label: 'PYQ: Gender Studies 2025 (1st Sem MDC)', type: 'PYQ', url: 'https://drive.google.com/file/d/1Ait480D2iiTpEiRKQt-PYgHtFlT8Q44w/view?usp=drivesdk' },
+          { label: 'PYQ: Gender Studies 2024 (1st Sem MDC)', type: 'PYQ', url: 'https://drive.google.com/file/d/15eyU_Dae0cLW9aOuPqxxtOfNRhnOxrfa/view?usp=drivesdk' },
+          { label: 'PYQ: Gender Studies 2023 (1st Sem MDC)', type: 'PYQ', url: 'https://drive.google.com/file/d/1EGW3qmaMtnyt-cN8Bm3XtNJ1gpohZuf-/view?usp=drivesdk' },
+          { label: 'Official Syllabus: Gender Studies (SOC5IDC436)', type: 'SYLLABUS', url: 'https://drive.google.com/file/d/1w6aOWl5nOUtrK_QcolTVfRlhgWeF7G9m/view?usp=drivesdk' }
+        ]
+      },
+      {
+        name: 'Microfinance & Financial Inclusion (IDC)',
+        code: 'SOC1IDC432',
+        pattern: '60 Marks (40 MCQ Theory + 20 Tutorial)',
+        folderUrl: 'https://drive.google.com/drive/folders/14gv2YgzUZtAOIXHKjOIidyeI04EkLGrW',
+        files: [
+          { label: 'PYQ: Microfinance 2026 (4th Sem IDC)', type: 'PYQ', url: 'https://drive.google.com/file/d/1aEspraZ_5vjnYc85wy0us7kzxnibdGgO/view?usp=drivesdk' },
+          { label: 'PYQ: Microfinance 2025 (1st Sem MDC)', type: 'PYQ', url: 'https://drive.google.com/file/d/13LxUx4-_Vlpt4je0ZD_Kg6Kw5GbQRHK0/view?usp=drivesdk' },
+          { label: 'PYQ: Microfinance 2024 (1st Sem MDC)', type: 'PYQ', url: 'https://drive.google.com/file/d/1Bqk5-pfBeazD7vnp5HWNSmEDlWd2Nap8/view?usp=drivesdk' },
+          { label: 'PYQ: Microfinance 2023 (1st Sem MDC)', type: 'PYQ', url: 'https://drive.google.com/file/d/1L9SFTTlH2RZtkSDD8on-m0rGOHxgsEv4/view?usp=drivesdk' },
+          { label: 'Combined NBU 4th Sem FYUGP Syllabi (All 3)', type: 'SYLLABUS', url: 'https://drive.google.com/file/d/17DGtxshRcPWUKbK7x3nIYSZSX4ssnLS0/view?usp=drivesdk' }
+        ]
+      }
+    ];
+
+    const TIMETABLE_SLOTS = [
+      { id: 't1', time: '06:00', title: 'Tables, Squares & Cubes (30m)', desc: 'Rapid-fire recall using Wall Sheets (Tables 1–25, Squares 1–40, Cubes 1–20).' },
+      { id: 't2', time: '06:45', title: 'Maths Block (3h)', desc: '1 detailed lecture chunk + PYQ drill + 15-minute locked sectional test.' },
+      { id: 't3', time: '10:15', title: 'English Block (2.5h)', desc: 'Grammar rules, comprehension/cloze test, and 20 daily vocabulary words.' },
+      { id: 't4', time: '14:00', title: 'General Awareness / GK (2h)', desc: '1 Parmar SSC / static lecture + active revision of previous notes.' },
+      { id: 't5', time: '16:15', title: 'Reasoning Block (45m)', desc: '15-minute speed test + targeted practice on weak/new-pattern topics.' },
+      { id: 't6', time: '17:30', title: 'Typing & Computer (30m)', desc: 'Touch-typing practice (target 40+ Net WPM, <5% error) + Computer basics.' },
+      { id: 't7', time: '19:30', title: 'B.Com 4th Sem (1h)', desc: 'Mon/Wed/Fri: Corporate Accounting • Tue/Thu/Sat: Tax, Digital Fluency, EVS, IDC.' }
+    ];
+
+    const TOPIC_EXPLAINS = {
+      'Number System': { concept: 'Covers divisibility rules (7, 11, 13, 72, 88, 99), unit digit cyclicity, remainder theorem, and factor counts.', trick: 'For 88/72/99 divisibility, split into coprime factors (8×11, 8×9, 9×11) and check last 3 digits for 8 first.' },
+      'Square Roots': { concept: 'Perfect squares end only in 0, 1, 4, 5, 6, 9; non-perfect roots are approximated via nearest square.', trick: 'Match the last digit pair and compare the leading group against squares 1–40 to get roots in 2 seconds.' },
+      'Percentages': { concept: 'Every percentage change is a ratio multiplier; base value always sits in the denominator.', trick: 'Convert percentages to fractions (1/2 to 1/20) and apply successive change: a + b + (ab/100).' },
+      'Averages': { concept: 'Average is equal distribution of total sum across all observations; deviations around the mean sum to zero.', trick: 'Use the deviation method around a neat assumed mean instead of multiplying large numbers.' },
+      'Simple Interest': { concept: 'Interest grows linearly only on the original principal: SI = (P × R × T) / 100.', trick: 'Treat total SI % simply as (R × T)% of Principal; equal-installment sums use 100 + (100+R) + ...' },
+      'Compound Interest': { concept: 'Interest earns interest each compounding period, behaving like successive percentage increase.', trick: 'Use ratio/tree method or 2-year diff formula: CI − SI = P(R/100)²; 3-year diff = P(R/100)²(3 + R/100).' },
+      'Profit & Loss (1)': { concept: 'Profit or loss percentage is always calculated on Cost Price (CP) unless explicitly stated on SP.', trick: 'Use CP : SP fraction ratios directly and equate unit differences to rupees.' },
+      'Profit & Loss (2)': { concept: 'Dishonest dealer and equal-SP problems test effective weight vs. billed weight ratios.', trick: 'For dishonest weight, multiply price ratio × (claimed weight / actual weight) to get net CP : SP.' },
+      'Discount': { concept: 'Discount is always given on Marked Price (MP) to arrive at Selling Price (SP).', trick: 'Golden SSC relation: CP / MP = (100 − Discount%) / (100 + Profit%).' },
+      'Partnership & Age': { concept: 'Profit shares follow Investment × Time; age difference between two people never changes.', trick: 'Make the ratio difference equal in age questions before comparing present and future ratios.' },
+      'Mixture & Alligation': { concept: 'Alligation finds the mixing ratio of two quantities to achieve a target weighted mean.', trick: 'Cross-subtract (High − Mean) and (Mean − Low); keep all three values in the same unit (CP or %).' },
+      'Time & Distance': { concept: 'Distance = Speed × Time; when distance is constant, speed and time are inversely proportional.', trick: 'Multiply by 5/18 for km/h → m/s; use D = (S1×S2 / |S1−S2|) × ΔT for early/late problems.' },
+      'Boat & Stream': { concept: 'Downstream speed D = B + S and Upstream speed U = B − S.', trick: 'Still-water boat speed B = (D + U)/2 and stream speed S = (D − U)/2.' },
+      'Time & Work': { concept: 'Total Work = Efficiency × Time; assume Total Work as the LCM of given days.', trick: 'For alternating days, compute 2-day cycle work first and handle the final partial cycle carefully.' },
+      'Pipe & Cistern': { concept: 'Identical to Time & Work except outlet/leak pipes carry negative efficiency.', trick: 'Always mark emptying pipes with a minus sign before summing combined per-hour units.' },
+      'Algebra': { concept: 'SSC focuses on symmetric identities like x + 1/x = k, a³ + b³ + c³ − 3abc, and value-putting.', trick: 'If x + 1/x = k, then x² + 1/x² = k² − 2 and x³ + 1/x³ = k³ − 3k; check zero-denominator before value putting.' },
+      'Geometry (Playlist)': { concept: 'Triangles, circles, similarity, congruency, and cyclic quadrilaterals carry heavy Tier 1 & 2 weight.', trick: 'Memorize angle-bisector theorem, alternate segment theorem, and standard triplets (3-4-5, 5-12-13, 8-15-17).' },
+      'Geometry (Complete)': { concept: 'Full 51-hour theorem bank covering centers of triangle, secant-tangent rules, and polygons.', trick: 'Draw clean diagrams and test special cases (equilateral/right triangle) on general angle questions.' },
+      'Mensuration': { concept: '2D covers area/perimeter; 3D covers CSA, TSA, and volume of prism, pyramid, cone, cylinder, sphere.', trick: 'Check divisibility by 11 (from π = 22/7) in options before doing long decimal multiplications.' },
+      'Trigonometry': { concept: 'Relates side ratios and identities (sin²θ + cos²θ = 1, sec²θ − tan²θ = 1, csc²θ − cot²θ = 1).', trick: 'Substitute θ = 45° for sin/cos/tan identities (or 0°/90° when no denominator becomes zero).' },
+      'Height & Distance': { concept: 'Uses 30°-60°-90° (1 : √3 : 2) and 45°-45°-90° (1 : 1 : √2) right-triangle ratios.', trick: 'Skip tan formulas—assign ratio units directly to height and base for instant 5-second answers.' },
+      'Complementary Angles': { concept: 'When A + B = 90°, sin A = cos B, tan A · tan B = 1, and sec A = csc B.', trick: 'Pair complementary angles from both ends of a product series to cancel them to 1 immediately.' },
+      'Statistics': { concept: 'Mean, Median, Mode, Range, Variance, and Standard Deviation are core Tier 2 scorers.', trick: 'Empirical formula: Mode = 3 × Median − 2 × Mean; always sort data ascending before finding Median.' },
+      'Probability': { concept: 'P(E) = Favourable outcomes / Total outcomes, using nCr combinations for cards, balls, and dice.', trick: 'For "at least one" questions, compute 1 − P(none) to avoid counting multiple cases.' },
+      'Vocabulary & Comprehension': { concept: 'Root words, prefixes/suffixes, and daily context reading build permanent retention.', trick: 'Group words by root (e.g., bene/mal, omni, phil) and note positive/negative tone.' },
+      'Complete Grammar': { concept: 'Subject-Verb Agreement, Tenses, Conditionals, Prepositions, and Parallelism cover 80% of SSC grammar.', trick: 'Check verb agreement with the true subject (ignoring prepositional phrases like "along with", "as well as").' },
+      'Synonyms': { concept: 'Exact contextual meaning match; SSC repeats PYQ word families heavily.', trick: 'Eliminate options by tone (+/-) and part of speech (noun vs. adjective) first.' },
+      'Antonyms': { concept: 'Opposite meaning match—watch out for traps that list a synonym among the options.', trick: 'Verify the question header ("ANTONYM") twice; if two options are synonyms of each other, eliminate both.' },
+      'Homonyms & Homophones': { concept: 'Confusing pairs that sound alike or look alike (affect/effect, stationary/stationery, elicit/illicit).', trick: 'Anchor each pair with a 2-word mnemonic (e.g., StationEry = Envelopes; Affect = Action).' },
+      'One-Word Substitution': { concept: 'Single precise term replacing a phrase (phobias, manias, governance, killings, professions).', trick: 'Learn Greek/Latin suffixes (-cide, -cracy, -logy, -phile, -phobia) to decode unseen words.' },
+      'Spellings': { concept: 'Double-letter words and silent letters (accommodation, committee, millennium, lieutenant).', trick: 'Break long words into syllables and watch i-before-e / double-consonant patterns.' },
+      'Spot the Error': { concept: 'Find the single grammatical flaw across 3–4 segments of a sentence.', trick: 'Scan in order: Subject-Verb → Tense sequence → Preposition → Pronoun/Article.' },
+      'Sentence Improvement': { concept: 'Replace an underlined segment with the most grammatically concise and accurate form.', trick: 'Compare only the differences across options instead of rereading the full sentence four times.' },
+      'Fill in the Blanks': { concept: 'Tests fixed prepositions, phrasal verbs, and contextual collocations.', trick: 'Look right after the blank for fixed prepositions (e.g., "abstain from", "adept at", "comply with").' },
+      'Sentence Rearrangement': { concept: 'Build coherent PQRS / para-jumble sequences using noun-pronoun and connector links.', trick: 'Lock mandatory pairs (Full Name → Pronoun, Question → Answer, Cause → Therefore) and match options.' },
+      'Active & Passive Voice': { concept: 'Object becomes subject; verb transforms to (be + V3) while keeping the exact same tense.', trick: 'NEVER change the tense in Voice—check auxiliary + V3 directly in options to solve in 5 seconds.' },
+      'Direct / Indirect Narration': { concept: 'Reporting verb in past tense shifts reported tense one step back and updates time/pronoun words.', trick: 'Check reporting verb tense + time markers (now→then, today→that day) to eliminate 3 options fast.' },
+      'Sentence Structure': { concept: 'Simple, compound, complex clauses, inversion ("No sooner... than", "Hardly... when"), and modifiers.', trick: 'Pair correlative conjunctions strictly: No sooner–than, Hardly/Scarcely–when, Not only–but also.' },
+      'Cloze Test': { concept: '5 linked blanks testing passage theme, grammar continuity, and collocations.', trick: 'Skim the whole passage once for tone/tense before filling Blank 1; clues often sit in the next line.' },
+      'Reading Comprehension': { concept: 'Tests main idea, tone, inference, and factual detail from a short passage.', trick: 'Read the questions first to locate keywords, then verify exact lines in the passage.' },
+      'Idioms & Phrases': { concept: 'Figurative expressions whose meaning differs from literal words.', trick: 'Never pick the literal word-for-word option; match the figurative mood of the idiom.' },
+      'History': { concept: 'Ancient (IVC, Buddhism/Jainism, Maurya/Gupta), Medieval (Delhi Sultanate, Mughals), Modern (1857–1947).', trick: 'Anchor Modern History by Governor-Generals, Acts (1909/1919/1935), and Congress Sessions.' },
+      'Art & Culture: Architecture': { concept: 'Nagara, Dravida, Vesara temple styles, UNESCO sites, caves (Ajanta/Ellora), and Indo-Islamic monuments.', trick: 'Map every temple/monument to its Dynasty + State + Patron ruler.' },
+      'Art & Culture: Dance & Music': { concept: '8 Classical Dances, folk dances by state, Gharanas, and Padma awardee exponents.', trick: 'SSC loves exponent-to-instrument/dance matching (e.g., Birju Maharaj–Kathak, Bismillah Khan–Shehnai).' },
+      'Static GK: Festivals': { concept: 'Harvest, tribal, and religious festivals mapped to Indian states (Hornbill, Losar, Onam, Pongal, Bihu).', trick: 'Group Northeast state festivals separately—they are the highest-frequency SSC CHSL questions.' },
+      'Static GK: Books & Authors': { concept: 'Autobiographies of sportspersons/leaders, classic Indian literature, and Booker/Sahitya Akademi winners.', trick: 'Prioritize sports autobiographies and historical books (Indica, Arthashastra, Harshacharita, Ain-i-Akbari).' },
+      'Physical Geography': { concept: 'Himalayan/Peninsular rivers, mountain passes, soils, atmosphere layers, and monsoon mechanism.', trick: 'Learn river tributaries and passes state-wise using a North-to-South mental map.' },
+      'Economics': { concept: 'Five-Year Plans, RBI monetary tools (Repo/CRR/SLR), GDP/GNP, Inflation, and Budget basics.', trick: 'Memorize Five-Year Plan models (Harrod-Domar 1st, Mahalanobis 2nd) and Repo vs. Reverse Repo impact.' },
+      'Indian Polity': { concept: 'Fundamental Rights (Art. 12–35), DPSP (36–51), Duties (51A), Parliament, President, Amendments.', trick: 'Master Articles 14–32, 40, 44, 51A, 61, 72, 110, 123, 280, 324, 352/356/360 and 42nd/44th/73rd Amendments.' },
+      'Science & Tech': { concept: 'Human body/vitamins/diseases, SI units, optics/electricity, chemical names/formulas, ISRO missions.', trick: 'Revise common chemical names (Baking Soda, Washing Soda, Plaster of Paris) and Vitamin deficiency table.' },
+      'Current Affairs': { concept: 'Last 6–8 months of Awards, Sports winners, Appointments, Schemes, Indexes, and Defence Exercises.', trick: 'Focus on national appointments, major sports tournaments, and Government schemes with launch years.' },
+      'Analogy': { concept: 'Find the hidden numerical, alphabetical, or semantic relation and apply it to the target pair.', trick: 'Check priority order for number analogy: Prime → Cube/Square ± n → Multiply/Divide → Digit sum.' },
+      'Classification / Odd One Out': { concept: 'Identify the single item breaking the shared rule among 4 options.', trick: 'For letter clusters, write A=1..Z=26 place values and check gaps between consecutive letters.' },
+      'Number Series': { concept: 'Predict the missing/wrong term via differences, alternating series, or ×n ± k patterns.', trick: 'Take step-1 and step-2 differences immediately; sudden jumps signal multiplication or squares/cubes.' },
+      'Non-Verbal (Pattern / Embedded / Punched Hole)': { concept: 'Visual rotation, mirror/water image, paper folding, and embedded figure detection.', trick: 'Track just ONE distinctive corner or arrow instead of trying to rotate the entire figure mentally.' },
+      'Logical / Analytical Reasoning': { concept: 'Statement-Assumption, Conclusion, Course of Action, and Cause-Effect.', trick: 'Never use outside world knowledge; reject extreme words ("only", "always", "never") in assumptions.' },
+      'Syllogism (2026 One-Shot)': { concept: 'Deductive logic using 100-50 method or Venn diagrams for All/Some/No/Some Not statements.', trick: 'Check "Either-Or" conditions strictly: both conclusions individually false + same elements + complementary pair.' },
+      'Venn Diagrams': { concept: 'Logical set overlaps and data-based Venn counting.', trick: 'Read "only A" vs. "A" carefully—missing the word "only" is the #1 careless error.' },
+      'Coding-Decoding': { concept: 'Letter shifting, opposite pairs (A-Z, B-Y... M-N), and number/symbol substitution.', trick: 'Memorize EJOTY (5-10-15-20-25) and opposite pairs (AZ, BY, CX, DW, EV, FU, GT, HS, IR, JQ, KP, LO, MN).' },
+      'Calendar': { concept: 'Odd-day counting across centuries (100=5, 200=3, 300=1, 400=0) and leap-year rules.', trick: 'Same-calendar repeat years: Leap+0 (+28), Leap+1 (+6), Leap+2/3 (+11).' },
+      'Clock': { concept: 'Angle between hands, mirror time, and gain/loss of faulty clocks.', trick: 'Angle θ = |30H − 5.5M|; for mirror time subtract from 11:60 (or 23:60).' },
+      'Direction & Distance': { concept: 'Turns (Left/Right/Clockwise), shortest distance (Pythagoras), and shadow direction.', trick: 'Cancel opposite turns (N vs S, E vs W; Left vs Right) first—no need to draw long zigzags.' },
+      'Table-Based New Pattern': { concept: 'New 2026 SSC matrix/table deduction combining conditions across rows and columns.', trick: 'Fix definite clues in a mini-grid first and eliminate ruled-out cells.' },
+      'Machine Input (Table-Based)': { concept: 'Step-by-step word/number rearrangement following a fixed sorting or shifting rule.', trick: 'Compare Input directly with the Last Step first to spot the final order, then check Step 1.' },
+      'Blood Relation': { concept: 'Coded (A+B) and pointing-to-photo family trees.', trick: 'Use consistent notation (+ male, − female, = spouse, vertical line = generation) and never assume gender from names.' },
+      'Ranking': { concept: 'Position from left/right, total persons, and minimum/maximum overlap cases.', trick: 'Total = Left + Right − 1; for minimum overlap when between = B: Total = L + R − B − 2.' },
+      'Seating Arrangement': { concept: 'Linear (North/South) and circular (facing center/outside) arrangements.', trick: 'Start with the person who has the most links or a definite corner/facing-center anchor.' },
+      'Cube & Cuboid': { concept: 'Painted cube cuts (n³ small cubes) and open-dice opposite faces.', trick: '3-face painted = 8 (always); 2-face = 12(n−2); 1-face = 6(n−2)²; 0-face = (n−2)³.' },
+      'New-Pattern Mixed Mock': { concept: 'Timed 25-question mixed reasoning drill under 15 minutes.', trick: 'Skip any stuck number-series or puzzle after 30 seconds and return in Round 2.' },
+      'Syllogism (Backup Playlist)': { concept: 'Deep-dive playlist covering Possibility, Only-a-Few, and Reverse Syllogism.', trick: 'Remember "Only a few A are B" means BOTH "Some A are B" AND "Some A are not B".' }
+    };
+
+    /* ===================== STATE & LOCALSTORAGE ===================== */
+    const STORAGE_KEY = 'ssc_chsl_2027_hub_state_v1';
+    const defaultState = {
+      completedSsc: {},
+      notesSsc: {},
+      completedBcom: {},
+      notesBcom: {},
+      timetableDone: {},
+      timetableDate: '',
+      timerStreak: 0,
+      timerTotalMins: 0,
+      timerHistory: [],
+      mistakes: []
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(defaultState));
+        const parsed = JSON.parse(raw);
+        return Object.assign(JSON.parse(JSON.stringify(defaultState)), parsed);
+      } catch (e) {
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+    }
+
+    let state = loadState();
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    // Reset daily timetable ticks automatically on a new date
+    const todayStr = new Date().toISOString().slice(0, 10);
+    if (state.timetableDate !== todayStr) {
+      state.timetableDate = todayStr;
+      state.timetableDone = {};
+      saveState();
+    }
+
+    /* ===================== HELPERS ===================== */
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function toYouTubeIntent(url) {
+      return 'intent://' + url.replace(/^https?:\/\//i, '') + '#Intent;package=com.google.android.youtube;scheme=https;end;';
+    }
+
+    function handleYouTubeClick(e, url) {
+      if (/Android/i.test(navigator.userAgent)) {
+        e.preventDefault();
+        const intentUrl = toYouTubeIntent(url);
+        try {
+          window.location.href = intentUrl;
+        } catch (err) {
+          window.open(url, '_blank', 'noopener,noreferrer');
+        }
+      }
+    }
+
+    /* ===================== NAVIGATION ===================== */
+    function switchView(viewName) {
+      document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
+      const target = document.getElementById('view-' + viewName);
+      if (target) target.classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.view === viewName);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchView(btn.dataset.view));
+    });
+    document.getElementById('quickBcomCard').addEventListener('click', () => switchView('bcom'));
+    document.getElementById('quickTimerCard').addEventListener('click', () => switchView('timer'));
+
+    /* ===================== HOME DASHBOARD ===================== */
+    function renderDashboard() {
+      const sscDone = SSC_VIDEOS.filter((v) => state.completedSsc[v.id]).length;
+      const bcomDone = BCOM_VIDEOS.filter((v) => state.completedBcom[v.id]).length;
+      const pct = Math.round((sscDone / SSC_VIDEOS.length) * 100);
+
+      document.getElementById('overallPct').textContent = pct + '%';
+      document.getElementById('overallCount').textContent = sscDone + ' / ' + SSC_VIDEOS.length + ' SSC';
+      document.getElementById('bcomSummaryBadge').textContent = 'B.Com: ' + bcomDone + '/' + BCOM_VIDEOS.length;
+      document.getElementById('headerProgressText').textContent = sscDone + '/70 SSC • ' + bcomDone + '/26 B.Com';
+      document.getElementById('homeStreakVal').textContent = state.timerStreak;
+
+      const circ = 314.16;
+      const offset = circ - (pct / 100) * circ;
+      document.getElementById('overallRing').style.strokeDashoffset = offset.toFixed(2);
+
+      const subjects = [
+        { name: 'Maths', total: 24, done: SSC_VIDEOS.filter((v) => v.subject === 'Maths' && state.completedSsc[v.id]).length, color: '#7AA2F7' },
+        { name: 'English', total: 17, done: SSC_VIDEOS.filter((v) => v.subject === 'English' && state.completedSsc[v.id]).length, color: '#10B981' },
+        { name: 'GK', total: 10, done: SSC_VIDEOS.filter((v) => v.subject === 'GK' && state.completedSsc[v.id]).length, color: '#F59E0B' },
+        { name: 'Reasoning', total: 19, done: SSC_VIDEOS.filter((v) => v.subject === 'Reasoning' && state.completedSsc[v.id]).length, color: '#8B5CF6' },
+        { name: 'B.Com Accounts', total: 26, done: bcomDone, color: '#F43F5E' }
+      ];
+
+      document.getElementById('subjectBars').innerHTML = subjects.map((s) => {
+        const p = Math.round((s.done / s.total) * 100);
+        return `
+          <div>
+            <div class="subj-row-head">
+              <span>${s.name}</span>
+              <span style="color:var(--muted);">${s.done}/${s.total} (${p}%)</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:${p}%;background:${s.color};"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTimetable() {
+      const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      const dayIdx = new Date().getDay();
+      document.getElementById('todayBadge').textContent = dayNames[dayIdx];
+
+      const doneCount = TIMETABLE_SLOTS.filter((s) => state.timetableDone[s.id]).length;
+      document.getElementById('ttDoneCount').textContent = doneCount + '/' + TIMETABLE_SLOTS.length;
+
+      const listEl = document.getElementById('timetableList');
+      listEl.innerHTML = TIMETABLE_SLOTS.map((slot) => {
+        const checked = !!state.timetableDone[slot.id];
+        return `
+          <div class="tt-item ${checked ? 'done' : ''}">
+            <div class="tt-time">${slot.time}</div>
+            <div class="tt-info">
+              <div class="tt-title">${escapeHtml(slot.title)}</div>
+              <div class="tt-desc">${escapeHtml(slot.desc)}</div>
+            </div>
+            <button type="button" class="check-box ${checked ? 'checked' : ''}" data-ttid="${slot.id}" aria-label="Toggle ${escapeHtml(slot.title)}">✓</button>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('[data-ttid]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.ttid;
+          state.timetableDone[id] = !state.timetableDone[id];
+          saveState();
+          renderTimetable();
+        });
+      });
+    }
+
+    let ttExpanded = true;
+    document.getElementById('toggleTimetableBtn').addEventListener('click', () => {
+      ttExpanded = !ttExpanded;
+      document.getElementById('timetableBody').classList.toggle('hidden', !ttExpanded);
+      document.getElementById('ttChevron').textContent = ttExpanded ? '▾' : '▸';
+    });
+    document.getElementById('resetTodayTtBtn').addEventListener('click', () => {
+      state.timetableDone = {};
+      saveState();
+      renderTimetable();
+      showToast('Today’s timetable ticks reset');
+    });
+
+    /* ===================== SSC VIDEOS LIBRARY (70) ===================== */
+    let sscSubjectFilter = 'All';
+    let sscStatusFilter = 'All';
+    let sscSearchQuery = '';
+
+    function renderSscVideos() {
+      const q = sscSearchQuery.trim().toLowerCase();
+      const filtered = SSC_VIDEOS.filter((v) => {
+        if (sscSubjectFilter !== 'All' && v.subject !== sscSubjectFilter) return false;
+        const done = !!state.completedSsc[v.id];
+        if (sscStatusFilter === 'Pending' && done) return false;
+        if (sscStatusFilter === 'Completed' && !done) return false;
+        if (q && !(v.topic + ' ' + v.title + ' ' + v.channel + ' ' + v.subject).toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const container = document.getElementById('sscVideoList');
+      if (!filtered.length) {
+        container.innerHTML = '<div class="card muted" style="text-align:center;">No videos match your current filter.</div>';
+        return;
+      }
+
+      container.innerHTML = filtered.map((v) => {
+        const done = !!state.completedSsc[v.id];
+        const note = state.notesSsc[v.id] || '';
+        const subjColor = v.subject === 'Maths' ? '' : v.subject === 'English' ? 'emerald' : v.subject === 'GK' ? 'amber' : 'violet';
+        return `
+          <article class="vid-card ${done ? 'completed' : ''}" data-vid="${v.id}">
+            <div class="vid-top">
+              <div style="min-width:0;flex:1;">
+                <div class="vid-meta">
+                  <span class="badge ${subjColor}">${escapeHtml(v.subject)}</span>
+                  <span class="badge slate">${escapeHtml(v.topic)}</span>
+                </div>
+                <h3 class="vid-title">${escapeHtml(v.title)}</h3>
+                <div class="vid-channel">${escapeHtml(v.channel)}</div>
+              </div>
+              <button type="button" class="check-box ${done ? 'checked' : ''}" data-ssc-check="${v.id}" aria-label="Mark completed">✓</button>
+            </div>
+            <div class="vid-actions">
+              <a class="yt-btn ${v.isPlaylist ? 'playlist' : ''}" href="${escapeHtml(v.url)}" data-url="${escapeHtml(v.url)}" target="_blank" rel="noopener noreferrer">
+                <span>${v.isPlaylist ? '☰ Open Playlist' : '▶ Open in YouTube'}</span>
+              </a>
+              <button type="button" class="sec-btn" data-explain-topic="${escapeHtml(v.topic)}">💡 Explain</button>
+              <button type="button" class="sec-btn ${note ? 'has-note' : ''}" data-note-toggle="ssc-${v.id}">📝 ${note ? 'Notes*' : 'Notes'}</button>
+            </div>
+            <div class="notes-box" id="notebox-ssc-${v.id}">
+              <textarea class="textarea" data-ssc-note="${v.id}" placeholder="Save formulas, timestamps, or key points for this lecture...">${escapeHtml(note)}</textarea>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-ssc-check]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.sscCheck;
+          state.completedSsc[id] = !state.completedSsc[id];
+          saveState();
+          renderDashboard();
+          renderSscVideos();
+        });
+      });
+
+      container.querySelectorAll('.yt-btn').forEach((a) => {
+        a.addEventListener('click', (e) => handleYouTubeClick(e, a.dataset.url));
+      });
+
+      container.querySelectorAll('[data-explain-topic]').forEach((btn) => {
+        btn.addEventListener('click', () => openExplainModal(btn.dataset.explainTopic));
+      });
+
+      container.querySelectorAll('[data-note-toggle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const box = document.getElementById('notebox-' + btn.dataset.noteToggle);
+          if (box) box.classList.toggle('open');
+        });
+      });
+
+      container.querySelectorAll('[data-ssc-note]').forEach((ta) => {
+        ta.addEventListener('input', () => {
+          const id = ta.dataset.sscNote;
+          state.notesSsc[id] = ta.value;
+          saveState();
+        });
+      });
+    }
+
+    document.querySelectorAll('#sscSubjectTabs .pill-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#sscSubjectTabs .pill-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        sscSubjectFilter = btn.dataset.subj;
+        renderSscVideos();
+      });
+    });
+
+    document.querySelectorAll('#sscStatusPills .pill-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#sscStatusPills .pill-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        sscStatusFilter = btn.dataset.status;
+        renderSscVideos();
+      });
+    });
+
+    document.getElementById('sscSearchInput').addEventListener('input', (e) => {
+      sscSearchQuery = e.target.value;
+      renderSscVideos();
+    });
+
+    /* ===================== EXPLAIN MODAL ===================== */
+    function openExplainModal(topic, customConcept, customTrick) {
+      const info = TOPIC_EXPLAINS[topic] || {
+        concept: customConcept || 'Focus on core definitions, standard formulas, and step-by-step journal/working-note accuracy.',
+        trick: customTrick || 'Solve 5 recent PYQs right after watching and log any careless error in Mistake Copy.'
+      };
+      document.getElementById('explainBadge').textContent = topic;
+      document.getElementById('explainTitle').textContent = topic + ' — Quick Cheat Sheet';
+      document.getElementById('explainConcept').textContent = info.concept;
+      document.getElementById('explainTrick').textContent = info.trick;
+      document.getElementById('explainModal').classList.add('open');
+    }
+
+    document.getElementById('closeExplainBtn').addEventListener('click', () => {
+      document.getElementById('explainModal').classList.remove('open');
+    });
+    document.getElementById('explainModal').addEventListener('click', (e) => {
+      if (e.target.id === 'explainModal') e.target.classList.remove('open');
+    });
+
+    /* ===================== B.COM 4TH SEM HUB ===================== */
+    function renderBcomPyqSection() {
+      document.getElementById('pyqProbList').innerHTML = PYQ_PATTERNS.map((p) => `
+        <div class="prob-card">
+          <div class="prob-head">
+            <div>
+              <div style="font-weight:800;font-size:14px;">#${p.rank} ${escapeHtml(p.title)}</div>
+              <div class="muted">${escapeHtml(p.unit)} • ${escapeHtml(p.freq)} • ${escapeHtml(p.marks)}</div>
+            </div>
+            <span class="badge" style="background:${p.color}22;color:${p.color};border-color:${p.color}55;">${escapeHtml(p.tag)}</span>
+          </div>
+          <div class="prob-bar">
+            <div class="prob-fill" style="width:${p.prob}%;background:${p.color};"></div>
+          </div>
+          <div style="font-size:12.5px;color:#CBD5E1;">${escapeHtml(p.focus)}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('bcomStudyOrder').innerHTML = BCOM_STUDY_STEPS.map((st, idx) => `
+        <div class="step-item">
+          <div class="step-num">${idx + 1}</div>
+          <div style="font-size:13px;color:#E2E8F0;">${escapeHtml(st)}</div>
+        </div>
+      `).join('');
+    }
+
+    let bcomUnitFilter = 'All';
+    let bcomSearchQuery = '';
+
+    function renderBcomVideos() {
+      const q = bcomSearchQuery.trim().toLowerCase();
+      const filtered = BCOM_VIDEOS.filter((v) => {
+        if (bcomUnitFilter === 'HIGH' && v.probNum < 75) return false;
+        else if (bcomUnitFilter !== 'All' && bcomUnitFilter !== 'HIGH' && v.unit !== bcomUnitFilter) return false;
+        if (q && !(v.title + ' ' + v.unit + ' ' + v.channel + ' ' + v.note + ' ' + v.priority).toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const container = document.getElementById('bcomVideoList');
+      if (!filtered.length) {
+        container.innerHTML = '<div class="card muted" style="text-align:center;">No Corporate Accounting videos match this filter.</div>';
+        return;
+      }
+
+      container.innerHTML = filtered.map((v) => {
+        const done = !!state.completedBcom[v.id];
+        const note = state.notesBcom[v.id] || '';
+        const pClass = v.probNum >= 90 ? 'rose' : v.probNum >= 75 ? 'amber' : v.probNum >= 55 ? '' : 'slate';
+        return `
+          <article class="vid-card ${done ? 'completed' : ''}">
+            <div class="vid-top">
+              <div style="min-width:0;flex:1;">
+                <div class="vid-meta">
+                  <span class="badge ${pClass}">${escapeHtml(v.priority)}</span>
+                  <span class="badge slate">${escapeHtml(v.unit)}</span>
+                </div>
+                <h3 class="vid-title">${escapeHtml(v.title)}</h3>
+                <div class="vid-channel">${escapeHtml(v.channel)}</div>
+                <div class="vid-note-hint">${escapeHtml(v.note)}</div>
+              </div>
+              <button type="button" class="check-box ${done ? 'checked' : ''}" data-bcom-check="${v.id}" aria-label="Mark completed">✓</button>
+            </div>
+            <div class="vid-actions">
+              <a class="yt-btn ${v.isPlaylist ? 'playlist' : ''}" href="${escapeHtml(v.url)}" data-url="${escapeHtml(v.url)}" target="_blank" rel="noopener noreferrer">
+                <span>${v.isPlaylist ? '☰ Open Playlist' : '▶ Open in YouTube'}</span>
+              </a>
+              <button type="button" class="sec-btn ${note ? 'has-note' : ''}" data-bnote-toggle="bcom-${v.id}">📝 ${note ? 'Notes*' : 'Notes'}</button>
+            </div>
+            <div class="notes-box" id="notebox-bcom-${v.id}">
+              <textarea class="textarea" data-bcom-note="${v.id}" placeholder="Write key journal entries, working notes, or exam reminders...">${escapeHtml(note)}</textarea>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-bcom-check]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.bcomCheck;
+          state.completedBcom[id] = !state.completedBcom[id];
+          saveState();
+          renderDashboard();
+          renderBcomVideos();
+        });
+      });
+      container.querySelectorAll('.yt-btn').forEach((a) => {
+        a.addEventListener('click', (e) => handleYouTubeClick(e, a.dataset.url));
+      });
+      container.querySelectorAll('[data-bnote-toggle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const box = document.getElementById('notebox-' + btn.dataset.bnoteToggle);
+          if (box) box.classList.toggle('open');
+        });
+      });
+      container.querySelectorAll('[data-bcom-note]').forEach((ta) => {
+        ta.addEventListener('input', () => {
+          state.notesBcom[ta.dataset.bcomNote] = ta.value;
+          saveState();
+        });
+      });
+    }
+
+    function renderBcomSubjects() {
+      document.getElementById('bcomSubjectsContainer').innerHTML = BCOM_SUBJECTS_PDFS.map((subj) => `
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">${escapeHtml(subj.name)}</div>
+              <div class="muted">${escapeHtml(subj.code)} • ${escapeHtml(subj.pattern)}</div>
+            </div>
+            <a class="sec-btn" href="${escapeHtml(subj.folderUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">📂 Drive</a>
+          </div>
+          <div class="pdf-grid">
+            ${subj.files.map((f) => {
+              const cls = f.type === 'SOLVED' ? 'emerald' : f.type === 'PYQ' ? 'amber' : 'violet';
+              return `
+                <a class="pdf-link" href="${escapeHtml(f.url)}" target="_blank" rel="noopener noreferrer">
+                  <span>${escapeHtml(f.label)}</span>
+                  <span class="badge ${cls}">${f.type}</span>
+                </a>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.querySelectorAll('#bcomSubTabs .pill-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#bcomSubTabs .pill-btn').forEach((b) => b.classList.remove('bcom-active'));
+        btn.classList.add('bcom-active');
+        const tab = btn.dataset.bcomtab;
+        document.getElementById('bcom-tab-pyq').classList.toggle('hidden', tab !== 'pyq');
+        document.getElementById('bcom-tab-videos').classList.toggle('hidden', tab !== 'videos');
+        document.getElementById('bcom-tab-pdfs').classList.toggle('hidden', tab !== 'pdfs');
+      });
+    });
+
+    document.querySelectorAll('#bcomUnitPills .pill-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#bcomUnitPills .pill-btn').forEach((b) => b.classList.remove('bcom-active'));
+        btn.classList.add('bcom-active');
+        bcomUnitFilter = btn.dataset.unit;
+        renderBcomVideos();
+      });
+    });
+
+    document.getElementById('bcomSearchInput').addEventListener('input', (e) => {
+      bcomSearchQuery = e.target.value;
+      renderBcomVideos();
+    });
+
+    /* ===================== 15-MIN LOCKED SECTIONAL TIMER ===================== */
+    let timerDurationSec = 15 * 60;
+    let timerRemainingSec = 15 * 60;
+    let timerModeName = 'Sectional Lock';
+    let timerInterval = null;
+    let timerRunning = false;
+
+    function playAlertSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          const ctx = new AudioCtx();
+          [523.25, 659.25, 783.99].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.18, ctx.currentTime + i * 0.16);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.16 + 0.35);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + i * 0.16);
+            osc.stop(ctx.currentTime + i * 0.16 + 0.36);
+          });
+        }
+      } catch (e) {}
+      try {
+        if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 300]);
+      } catch (e) {}
+    }
+
+    function updateTimerUI() {
+      const m = Math.floor(timerRemainingSec / 60);
+      const s = timerRemainingSec % 60;
+      document.getElementById('timerDisplay').textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+      document.getElementById('timerModeLabel').textContent = timerModeName;
+      const circ = 603.19;
+      const frac = timerDurationSec > 0 ? timerRemainingSec / timerDurationSec : 0;
+      document.getElementById('timerRing').style.strokeDashoffset = (circ * (1 - frac)).toFixed(2);
+      document.getElementById('timerStartPauseBtn').textContent = timerRunning ? 'Pause' : (timerRemainingSec < timerDurationSec ? 'Resume' : 'Start Focus');
+      document.getElementById('timerStreakBadge').textContent = state.timerStreak;
+      document.getElementById('timerTotalMinsBadge').textContent = state.timerTotalMins + ' mins total';
+      document.getElementById('homeStreakVal').textContent = state.timerStreak;
+
+      const histEl = document.getElementById('timerHistoryList');
+      if (!state.timerHistory.length) {
+        histEl.innerHTML = 'No completed sessions yet. Finish a timer block to build your streak.';
+      } else {
+        histEl.innerHTML = state.timerHistory.slice(0, 6).map((h) => `
+          <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:12.5px;">
+            <span><strong>${escapeHtml(h.mode)}</strong> (${h.mins}m)</span>
+            <span class="muted">${escapeHtml(h.time)}</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      timerRunning = false;
+    }
+
+    document.getElementById('timerStartPauseBtn').addEventListener('click', () => {
+      if (timerRunning) {
+        stopTimer();
+        updateTimerUI();
+        return;
+      }
+      if (timerRemainingSec <= 0) timerRemainingSec = timerDurationSec;
+      timerRunning = true;
+      updateTimerUI();
+      timerInterval = setInterval(() => {
+        timerRemainingSec -= 1;
+        if (timerRemainingSec <= 0) {
+          timerRemainingSec = 0;
+          stopTimer();
+          playAlertSound();
+          const mins = Math.round(timerDurationSec / 60);
+          state.timerStreak += 1;
+          state.timerTotalMins += mins;
+          state.timerHistory.unshift({
+            mode: timerModeName,
+            mins,
+            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          });
+          if (state.timerHistory.length > 20) state.timerHistory.pop();
+          saveState();
+          showToast(timerModeName + ' complete! Streak +1');
+        }
+        updateTimerUI();
+      }, 1000);
+    });
+
+    document.getElementById('timerResetBtn').addEventListener('click', () => {
+      stopTimer();
+      timerRemainingSec = timerDurationSec;
+      updateTimerUI();
+    });
+
+    document.getElementById('timerTestBeepBtn').addEventListener('click', () => {
+      playAlertSound();
+      showToast('Audio & vibration alert tested');
+    });
+
+    document.querySelectorAll('#timerPresets .pill-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#timerPresets .pill-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        stopTimer();
+        timerDurationSec = Number(btn.dataset.mins) * 60;
+        timerRemainingSec = timerDurationSec;
+        timerModeName = btn.dataset.label;
+        updateTimerUI();
+      });
+    });
+
+    /* ===================== STUDY TOOLS ===================== */
+    document.querySelectorAll('#toolsSubTabs .pill-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#toolsSubTabs .pill-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const tab = btn.dataset.tooltab;
+        document.getElementById('tool-tab-wall').classList.toggle('hidden', tab !== 'wall');
+        document.getElementById('tool-tab-mistakes').classList.toggle('hidden', tab !== 'mistakes');
+        document.getElementById('tool-tab-typing').classList.toggle('hidden', tab !== 'typing');
+      });
+    });
+
+    // Wall Sheets
+    let activeWallSheet = 'tables';
+    let recallHideMode = false;
+    const tableSelect = document.getElementById('tableSelect');
+    for (let i = 1; i <= 25; i++) {
+      const opt = document.createElement('option');
+      opt.value = i;
+      opt.textContent = 'Table of ' + i;
+      if (i === 17) opt.selected = true;
+      tableSelect.appendChild(opt);
+    }
+
+    function renderWallSheet() {
+      const grid = document.getElementById('wallGrid');
+      document.getElementById('tableNumberRow').classList.toggle('hidden', activeWallSheet !== 'tables');
+      let items = [];
+      if (activeWallSheet === 'tables') {
+        const n = Number(tableSelect.value) || 17;
+        for (let i = 1; i <= 10; i++) items.push({ q: n + ' × ' + i, a: String(n * i) });
+      } else if (activeWallSheet === 'squares') {
+        for (let i = 1; i <= 40; i++) items.push({ q: i + '²', a: String(i * i) });
+      } else if (activeWallSheet === 'cubes') {
+        for (let i = 1; i <= 20; i++) items.push({ q: i + '³', a: String(i * i * i) });
+      } else if (activeWallSheet === 'fractions') {
+        for (let i = 2; i <= 20; i++) {
+          const val = (100 / i);
+          const formatted = Number.isInteger(val) ? val + '%' : val.toFixed(2) + '%';
+          items.push({ q: '1 / ' + i, a: formatted });
+        }
+      }
+
+      grid.innerHTML = items.map((it) => `
+        <div class="wall-cell ${recallHideMode ? 'hidden-val' : ''}">
+          <div class="wall-q">${escapeHtml(it.q)}</div>
+          <div class="wall-a">${escapeHtml(it.a)}</div>
+        </div>
+      `).join('');
+
+      grid.querySelectorAll('.wall-cell').forEach((cell) => {
+        cell.addEventListener('click', () => {
+          if (recallHideMode) cell.classList.toggle('hidden-val');
+        });
+      });
+    }
+
+    document.querySelectorAll('#wallSheetPills .pill-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#wallSheetPills .pill-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeWallSheet = btn.dataset.sheet;
+        renderWallSheet();
+      });
+    });
+    tableSelect.addEventListener('change', renderWallSheet);
+    document.getElementById('toggleRecallBtn').addEventListener('click', () => {
+      recallHideMode = !recallHideMode;
+      document.getElementById('toggleRecallBtn').textContent = recallHideMode ? 'Show All Values' : 'Hide Values to Recall';
+      renderWallSheet();
+    });
+
+    // Mistake Copy Log
+    function renderMistakes() {
+      const filter = document.getElementById('mistakeFilterSubj').value;
+      const list = state.mistakes.filter((m) => filter === 'All' || m.subject === filter);
+      document.getElementById('mistakeCountBadge').textContent = state.mistakes.length + ' logged';
+      const el = document.getElementById('mistakeList');
+      if (!list.length) {
+        el.innerHTML = '<div class="muted" style="text-align:center;padding:10px 0;">No mistakes logged yet. Add weak questions from mocks or PYQs.</div>';
+        return;
+      }
+      el.innerHTML = list.map((m) => `
+        <div class="prob-card">
+          <div class="prob-head">
+            <div>
+              <span class="badge">${escapeHtml(m.subject)}</span>
+              <strong style="margin-left:6px;font-size:13.5px;">${escapeHtml(m.topic)}</strong>
+            </div>
+            <span class="muted" style="font-size:11px;">${escapeHtml(m.date)}</span>
+          </div>
+          <div style="font-size:13px;color:#FDA4AF;margin-top:6px;"><strong>Mistake:</strong> ${escapeHtml(m.mistake)}</div>
+          <div style="font-size:13px;color:#34D399;margin-top:4px;"><strong>Fix / Shortcut:</strong> ${escapeHtml(m.fix)}</div>
+          <div style="display:flex;gap:8px;margin-top:9px;">
+            <button type="button" class="sec-btn" data-edit-mistake="${m.id}" style="padding:5px 10px;font-size:11.5px;">Edit</button>
+            <button type="button" class="btn-danger" data-del-mistake="${m.id}" style="padding:5px 10px;font-size:11.5px;">Delete</button>
+          </div>
+        </div>
+      `).join('');
+
+      el.querySelectorAll('[data-edit-mistake]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = state.mistakes.find((x) => x.id === btn.dataset.editMistake);
+          if (!item) return;
+          document.getElementById('mistakeEditId').value = item.id;
+          document.getElementById('mistakeSubject').value = item.subject;
+          document.getElementById('mistakeTopic').value = item.topic;
+          document.getElementById('mistakeDesc').value = item.mistake;
+          document.getElementById('mistakeFix').value = item.fix;
+          document.getElementById('mistakeFormTitle').textContent = 'Edit Mistake Entry';
+          document.getElementById('mistakeSubmitBtn').textContent = 'Update Mistake';
+          document.getElementById('mistakeCancelEditBtn').classList.remove('hidden');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      el.querySelectorAll('[data-del-mistake]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.mistakes = state.mistakes.filter((x) => x.id !== btn.dataset.delMistake);
+          saveState();
+          renderMistakes();
+          showToast('Mistake entry deleted');
+        });
+      });
+    }
+
+    function resetMistakeForm() {
+      document.getElementById('mistakeForm').reset();
+      document.getElementById('mistakeEditId').value = '';
+      document.getElementById('mistakeFormTitle').textContent = 'Add Mistake Entry';
+      document.getElementById('mistakeSubmitBtn').textContent = 'Save Mistake';
+      document.getElementById('mistakeCancelEditBtn').classList.add('hidden');
+    }
+
+    document.getElementById('mistakeForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('mistakeEditId').value;
+      const entry = {
+        id: editId || 'mk_' + Date.now(),
+        subject: document.getElementById('mistakeSubject').value,
+        topic: document.getElementById('mistakeTopic').value.trim(),
+        mistake: document.getElementById('mistakeDesc').value.trim(),
+        fix: document.getElementById('mistakeFix').value.trim(),
+        date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+      };
+      if (editId) {
+        state.mistakes = state.mistakes.map((x) => (x.id === editId ? entry : x));
+        showToast('Mistake updated');
+      } else {
+        state.mistakes.unshift(entry);
+        showToast('Mistake saved to log');
+      }
+      saveState();
+      resetMistakeForm();
+      renderMistakes();
+    });
+
+    document.getElementById('mistakeCancelEditBtn').addEventListener('click', resetMistakeForm);
+    document.getElementById('mistakeFilterSubj').addEventListener('change', renderMistakes);
+
+    // Typing Net WPM Calculator
+    let typingMode = 'words';
+    function calcTyping() {
+      const primary = Math.max(0, parseFloat(document.getElementById('typingPrimaryInput').value) || 0);
+      const errors = Math.max(0, parseFloat(document.getElementById('typingErrorsInput').value) || 0);
+      const mins = Math.max(0.1, parseFloat(document.getElementById('typingMinsInput').value) || 1);
+
+      const grossWords = typingMode === 'keys' ? primary / 5 : primary;
+      const grossWpm = grossWords / mins;
+      const netWpm = Math.max(0, (grossWords - errors) / mins);
+      const errorPct = grossWords > 0 ? Math.min(100, (errors / grossWords) * 100) : 0;
+      const accuracy = Math.max(0, 100 - errorPct);
+
+      document.getElementById('outGrossWpm').textContent = grossWpm.toFixed(1);
+      document.getElementById('outNetWpm').textContent = netWpm.toFixed(1);
+      document.getElementById('outAccuracy').textContent = accuracy.toFixed(1) + '%';
+      document.getElementById('outErrorPct').textContent = errorPct.toFixed(1) + '%';
+
+      const passed = netWpm >= 40 && errorPct < 5;
+      const box = document.getElementById('typingVerdictBox');
+      if (passed) {
+        box.style.background = 'rgba(16, 185, 129, 0.16)';
+        box.style.border = '1px solid rgba(16, 185, 129, 0.45)';
+        box.style.color = '#34D399';
+        box.textContent = 'PASS — Meets SSC CHSL Target (40+ Net WPM & <5% Error)';
+      } else {
+        box.style.background = 'rgba(244, 63, 94, 0.16)';
+        box.style.border = '1px solid rgba(244, 63, 94, 0.45)';
+        box.style.color = '#FDA4AF';
+        const reasons = [];
+        if (netWpm < 40) reasons.push('Net WPM below 40');
+        if (errorPct >= 5) reasons.push('Error ≥ 5%');
+        box.textContent = 'NEEDS WORK — ' + reasons.join(' & ');
+      }
+    }
+
+    document.querySelectorAll('#typingInputModeTabs .pill-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#typingInputModeTabs .pill-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        typingMode = btn.dataset.tmode;
+        document.getElementById('typingPrimaryLabel').textContent = typingMode === 'keys' ? 'Total Keystrokes (÷ 5)' : 'Gross Words Typed';
+        document.getElementById('typingPrimaryInput').value = typingMode === 'keys' ? '2300' : '460';
+        calcTyping();
+      });
+    });
+    ['typingPrimaryInput', 'typingErrorsInput', 'typingMinsInput'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', calcTyping);
+    });
+
+    /* ===================== SETTINGS & JSON BACKUP ===================== */
+    const settingsModal = document.getElementById('settingsModal');
+    document.getElementById('openSettingsBtn').addEventListener('click', () => {
+      document.getElementById('resetConfirmBox').classList.add('hidden');
+      settingsModal.classList.add('open');
+    });
+    document.getElementById('closeSettingsBtn').addEventListener('click', () => settingsModal.classList.remove('open'));
+    settingsModal.addEventListener('click', (e) => {
+      if (e.target.id === 'settingsModal') settingsModal.classList.remove('open');
+    });
+
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'ssc-chsl-2027-hub-backup-' + todayStr + '.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('Backup JSON exported');
+    });
+
+    document.getElementById('importJsonInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (typeof parsed !== 'object' || parsed === null) throw new Error('Invalid JSON');
+          state = Object.assign(JSON.parse(JSON.stringify(defaultState)), parsed);
+          saveState();
+          initAll();
+          settingsModal.classList.remove('open');
+          showToast('Backup imported successfully');
+        } catch (err) {
+          showToast('Invalid backup JSON file');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    document.getElementById('askResetBtn').addEventListener('click', () => {
+      document.getElementById('resetConfirmBox').classList.remove('hidden');
+    });
+    document.getElementById('cancelResetBtn').addEventListener('click', () => {
+      document.getElementById('resetConfirmBox').classList.add('hidden');
+    });
+    document.getElementById('confirmResetBtn').addEventListener('click', () => {
+      state = JSON.parse(JSON.stringify(defaultState));
+      state.timetableDate = todayStr;
+      saveState();
+      initAll();
+      settingsModal.classList.remove('open');
+      showToast('All local data reset');
+    });
+
+    /* ===================== SERVICE WORKER REGISTRATION ===================== */
+    try {
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+    } catch (e) {}
+
+    /* ===================== INIT ===================== */
+    function initAll() {
+      renderDashboard();
+      renderTimetable();
+      renderSscVideos();
+      renderBcomPyqSection();
+      renderBcomVideos();
+      renderBcomSubjects();
+      updateTimerUI();
+      renderWallSheet();
+      renderMistakes();
+      calcTyping();
+    }
+
+    initAll();
+  </script>
+<script src="features.js"></script>
+<script src="sync.js"></script>
+</body>
+</html>

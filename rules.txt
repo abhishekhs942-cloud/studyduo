@@ -1,0 +1,11 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function duo() { return request.auth != null && request.auth.uid in ['YOUR_UID', 'PARTNER_UID']; }
+    match /tasks/{id} { allow read, write: if duo(); }
+    match /people/{id} {
+      allow read: if duo();
+      allow write: if duo() && request.auth.uid == id;
+    }
+  }
+}
